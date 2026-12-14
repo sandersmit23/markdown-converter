@@ -3,6 +3,25 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 14 december 2026 — PDF: Figure 1 en URL's in tabelcellen (kb WP-129)
+
+Na WP-128 hielden twee fouten NIST SP 800-53 Rev. 5 in de kennisbank in `review/`: pdf-inspector las p. 36 (§2.2 met
+Figure 1) van lopende kop tot voet als één tabel, en maakte in tabelcellen van een URL een link die de celscheiding
+opslokte (168 keer).
+
+- **`mdconv/sources/pdf_paginatabel.py`** (nieuw): een pagina met een tabel die de bovenste en de onderste regel van de
+  pagina bevat (terugkerend meubilair) én een rij met meer cellen dan kolommen, wordt zonder haar padgeometrie gelezen
+  (byte voor byte uit de stroom, incrementele update). Controle: dezelfde tekens op die pagina, elke andere pagina
+  gelijk, in de route alleen die tabel anders (`process_pdf_bytes` laat daarna ook daar de lopende kop weg, zoals op de
+  andere 488 pagina's). Elk van de twee kenmerken alleen was te ruim (zie de module). Verslag in `extra.paginatabel`.
+- **`mdconv/sources/pdf_tabellinks.py`** (nieuw): een link naar zichzelf in een tabelrij wordt kale tekst; met een `|`
+  erin alleen als de rij daarna klopt met de scheidingsrij en daarvóór niet.
+- Regressie over de 86 PDF's van de kennisbank en 800-53B, beide routes: 78 byte-gelijk; in 7 andere alleen
+  linksyntaxis in tabelrijen weg (de nieuwe uitvoer is gelijk aan de oude met `pdf_tabellinks` erop); in 800-53r5
+  daarnaast p. 36.
+- Tests: 777 (11 in `tests/test_pdf_tabellinks.py`, 9 in `tests/test_pdf_paginatabel.py`, beide nieuw). Fixture: tien
+  pagina's van 800-53r5 (`tests/fixtures/pdf/nist-sp-800-53r5-uittreksel.pdf`).
+
 ## 14 december 2026 — PDF: gedraaide margetekst eruit vóór pdf-inspector (kb WP-128)
 
 NIST zet op elke pagina verticaal in de linkermarge "This publication is available free of charge from:

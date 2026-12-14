@@ -142,10 +142,12 @@ def _convert_pdf(data: bytes) -> str | None:
 
 def _zonder_marge(data: bytes, route: str) -> bytes:
     """De PDF zoals pdf-inspector hem moet lezen: zonder gedraaide margetekst als die er
-    bewezen veilig uit kan (`pdf_marge`, kb WP-128). Lui geladen, net als pdf-inspector."""
-    from . import pdf_marge
+    bewezen veilig uit kan (`pdf_marge`, kb WP-128), en daarna een pagina die hij van lopende
+    kop tot voet als één tabel las, zonder haar getekende lijnen (`pdf_paginatabel`, kb WP-129).
+    Lui geladen, net als pdf-inspector."""
+    from . import pdf_marge, pdf_paginatabel
 
-    return pdf_marge.zonder_margetekst(data, route).data
+    return pdf_paginatabel.zonder_paginatabel(pdf_marge.zonder_margetekst(data, route).data, route).data
 
 
 def _zonder_tabellinks(markdown: str) -> str:

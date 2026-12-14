@@ -383,7 +383,9 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
 
     De bewaarde bytes zijn het origineel, ook als pdf-inspector de PDF zonder gedraaide
     margetekst las (`pdf_marge`): wat er wegging en welke pagina's hun marge hielden, staat
-    dan onder `margetekst`, zodat de weggelaten tekst niet stil verdwijnt (kb WP-128).
+    dan onder `margetekst`, zodat de weggelaten tekst niet stil verdwijnt (kb WP-128). Las hij
+    een pagina zonder haar getekende lijnen omdat hij haar anders van kop tot voet als tabel las
+    (`pdf_paginatabel`), dan staan die pagina's onder `paginatabel` (kb WP-129).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)
@@ -394,6 +396,11 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
         verslag = pdf_marge.zonder_margetekst(data, route).verslag
         if verslag is not None:
             extra["margetekst"] = verslag
+        from . import pdf_paginatabel
+
+        verslag = pdf_paginatabel.zonder_paginatabel(pdf_marge.zonder_margetekst(data, route).data, route).verslag
+        if verslag is not None:
+            extra["paginatabel"] = verslag
     return extra
 
 

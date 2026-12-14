@@ -21,3 +21,16 @@
   | 5 | 80 | afkortingenlijst in twee kolommen; per pagina gelezen scheidt pdf-inspector de kolommen zonder de marge |
 
   Niet uit `holdout/set.txt` van de kennisbank: 800-53B is geen kb-document.
+
+- `nist-sp-800-53r5-uittreksel.pdf` (kb WP-129, 14 december 2026): de pagina's 31 tot en met 40 van NIST SP 800-53
+  Rev. 5 (*Security and Privacy Controls for Information Systems and Organizations*, september 2020, bijgewerkt
+  december 2020), `https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf` (sha256 van het geheel
+  `fc63bcd61715d0181dd8e85998b1e6201ae3515fc6626102101cab1841e11ec6`). Ook een werk van de Amerikaanse federale
+  overheid. Geknipt met pdfium (`import_pages`); per pagina nagemeten dat de items van
+  `pdf_inspector.extract_text_with_positions_bytes` gelijk zijn aan die van het origineel. Het document staat in de
+  kennisbank, maar niet in `holdout/set.txt` en niet in een gemeten set.
+
+  Pagina 6 (p. 36 van het geheel, "PAGE 9") draagt §2.2 met Figure 1, het schema van een control. pdf-inspector leest
+  die pagina van lopende kop tot voet als één tabel van elf kolommen (`pdf_paginatabel`). Tien pagina's in plaats van
+  drie, omdat `process_pdf_bytes` de lopende kop en de voet pas als meubilair herkent als ze vaak genoeg terugkomen:
+  met drie pagina's las hij het hele uittreksel anders, en de controle op de hele-documentroute weigerde terecht.

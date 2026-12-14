@@ -43,6 +43,22 @@ architectuur en verwijst hiernaartoe.
     hele-documentroute. De bewaarde bronbytes blijven het origineel; wat er wegging en welke pagina's
     hun marge hielden, staat in het zijbestand onder `extra.margetekst`. Zonder gedraaide tekst buiten de
     tekstbreedte verandert er niets: één extra aanroep van `extract_text_with_positions_bytes`.
+- **Een pagina die pdf-inspector van lopende kop tot voet als één tabel leest, wordt zonder haar
+  getekende lijnen gelezen** (`mdconv/sources/pdf_paginatabel.py`, kb WP-129, 14 december 2026).
+  pdf-inspector leidt tabellen af uit lijnen en vlakken; op 800-53r5 p. 36 (§2.2 met Figure 1) las hij
+  de hele pagina als één tabel van elf kolommen, met de lopende tekst in stukken door de cellen. Alleen
+  een tabel die de bovenste én de onderste regel van de pagina bevat (meubilair dat op minstens twee
+  pagina's terugkomt) én een rij met meer cellen dan kolommen heeft, telt; over de 86 PDF's van de
+  kennisbank en 800-53B is dat precies die ene pagina. De padoperatoren met hun operanden gaan byte voor
+  byte uit de stroom van die pagina (incrementele update, zoals bij de marge); pdf-inspector moet daarna
+  dezelfde tekens op de pagina lezen, elke andere pagina gelijk, en in de route alleen die tabel anders.
+  Wat herlezen werd, staat in het zijbestand onder `extra.paginatabel`.
+- **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
+  pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
+  op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met
+  `http(s)://` of `www.` begint; met een `|` erin alleen als de rij daarna precies evenveel cellen heeft
+  als de scheidingsrij en daarvóór niet. De kennisbank mag dat zelf niet doen: haar integriteitscontrole
+  vergelijkt een tabelrij cel voor cel.
 - **Losse afbeeldingen extraheren** (`extract_images=1` op `/api/convert/file` en
   `/api/convert/file-url`, alleen voor `.pdf`, bij Documentupload): een **aanvulling** op de
   normale PDF-tekst (pdf-inspector/MarkItDown hierboven), geen alternatief — de UI-toggle
