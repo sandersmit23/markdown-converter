@@ -25,6 +25,24 @@ architectuur en verwijst hiernaartoe.
     weten. Geen poging tot giswerk-herstel: welke letters het precies waren staat nergens in
     het bestand, dus alleen handmatig tegen het origineel controleren is betrouwbaar.
     (Floris, `cc79f13`; overgenomen in de fork op 7 oktober 2026 als basis voor besluit 3 van WP-77.)
+  - **Gedraaide margetekst gaat eruit vóór pdf-inspector hem leest** (`mdconv/sources/pdf_marge.py`,
+    kb WP-128, 14 december 2026). NIST zet op elke pagina verticaal in de linkermarge "This publication
+    is available free of charge from: https://doi.org/10.6028/NIST.SP.800-…". pdf-inspector geeft zo'n
+    gedraaide run breedte 0 en voegt hem in de regel in die toevallig dezelfde hoogte heeft: in SP 800-53
+    Rev. 5 stond de zin 333 keer midden in een alinea en het DOI-stuk 98 keer vastgeplakt aan een woord.
+    `files._convert_pdf()` en `files.convert_pdf_pages()` geven pdf-inspector daarom
+    `pdf_marge.zonder_margetekst(data, route).data`: een kopie waarin alleen de tekstoperatoren van
+    verticale runs buiten de tekstbreedte van de pagina weg zijn, met een tekst die op minstens twee pagina's
+    zo staat (meubilair keert terug; een jaartal dat één keer verticaal op een omslag staat, blijft), byte voor byte in een incrementele
+    update achter het origineel (pdfminer.six leest de structuur; de rest van de stroom blijft gelijk). Een
+    gedraaide kolomkop *in* een tabel (SP 800-53B, "PRIVACY CONTROL BASELINE") ligt binnen de tekstbreedte
+    en blijft. Daarna controleert pdf-inspector zelf: de rechtopstaande items moeten gelijk zijn, en de
+    Markdown van de gebruikte route (één tekst of per pagina) mag alleen de margetekst kwijt zijn. Een
+    pagina waar pdf-inspector zonder de marge een regel of tabel anders opbouwt (voetnootcijfers, de
+    woordenlijst, de afkortingen), houdt haar marge: op 800-53r5 35 van de 490 pagina's in de
+    hele-documentroute. De bewaarde bronbytes blijven het origineel; wat er wegging en welke pagina's
+    hun marge hielden, staat in het zijbestand onder `extra.margetekst`. Zonder gedraaide tekst buiten de
+    tekstbreedte verandert er niets: één extra aanroep van `extract_text_with_positions_bytes`.
 - **Losse afbeeldingen extraheren** (`extract_images=1` op `/api/convert/file` en
   `/api/convert/file-url`, alleen voor `.pdf`, bij Documentupload): een **aanvulling** op de
   normale PDF-tekst (pdf-inspector/MarkItDown hierboven), geen alternatief — de UI-toggle

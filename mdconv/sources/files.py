@@ -131,13 +131,21 @@ def _convert_pdf(data: bytes) -> str | None:
     except ImportError:  # pragma: no cover — dependency ontbreekt
         return None
     try:
-        result = pdf_inspector.process_pdf_bytes(data)
+        result = pdf_inspector.process_pdf_bytes(_zonder_marge(data, "document"))
     except Exception:  # noqa: BLE001 — corrupte PDF: laat MarkItDown het proberen
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(result.pdf_type)
     markdown = (result.markdown or "").strip()
     return markdown + "\n" if markdown else None
+
+
+def _zonder_marge(data: bytes, route: str) -> bytes:
+    """De PDF zoals pdf-inspector hem moet lezen: zonder gedraaide margetekst als die er
+    bewezen veilig uit kan (`pdf_marge`, kb WP-128). Lui geladen, net als pdf-inspector."""
+    from . import pdf_marge
+
+    return pdf_marge.zonder_margetekst(data, route).data
 
 
 def _geen_tekstlaag(pdf_type: str) -> ConversionError:
@@ -173,7 +181,7 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     if classification.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(classification.pdf_type)
     try:
-        result = pdf_inspector.extract_pages_markdown_bytes(data)
+        result = pdf_inspector.extract_pages_markdown_bytes(_zonder_marge(data, "paginas"))
     except Exception:  # noqa: BLE001
         return None
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste

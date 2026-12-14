@@ -306,7 +306,7 @@ def _omzetten(data: bytes, filename: str, *, extract_images: bool, document_id: 
             engine = files.ENGINE_PDF_INSPECTOR
             if attachments:
                 engine = f"{engine} + {len(attachments)} afbeelding(en)"
-            extra = _leg_pdf_vast(data, markdown, source_url, document_id)
+            extra = _leg_pdf_vast(data, markdown, source_url, document_id, route="paginas")
             return Document(
                 markdown=markdown, source=f"{engine} • {filename}", attachments=attachments
             ), extra
@@ -326,7 +326,9 @@ def _omzetten(data: bytes, filename: str, *, extract_images: bool, document_id: 
 
     extra = {}
     if naam.endswith(".pdf"):
-        extra = _leg_pdf_vast(data, markdown, source_url, document_id)
+        # Alleen pdf-inspector las de PDF zonder margetekst; MarkItDown kreeg het origineel.
+        route = "document" if engine.startswith(files.ENGINE_PDF_INSPECTOR) else None
+        extra = _leg_pdf_vast(data, markdown, source_url, document_id, route=route)
     return Document(markdown=markdown, source=f"{engine} • {filename}",
                     attachments=attachments), extra
 
@@ -370,17 +372,29 @@ def _terugval(data: bytes, filename: str, fout: ConversionError,
                               "bron; er is geen kennisbankbundel.",)), {}
 
 
-def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_id: str | None) -> dict:
+def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_id: str | None,
+                 *, route: str | None) -> dict:
     """Bewaar de PDF-bytes en meet de kwaliteit van de omzetting.
 
     Een PDF heeft geen boom: de kennisbank kan er geen structuur uit herberekenen, dus
     de bytes gaan mee als herkomst (URL, hash) en niet als bewijs. De meting van de
     omzetting gaat in het zijbestand, zodat de kennisbank `source_quality` niet opnieuw
     hoeft te schatten.
+
+    De bewaarde bytes zijn het origineel, ook als pdf-inspector de PDF zonder gedraaide
+    margetekst las (`pdf_marge`): wat er wegging en welke pagina's hun marge hielden, staat
+    dan onder `margetekst`, zodat de weggelaten tekst niet stil verdwijnt (kb WP-128).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)
-    return {"kwaliteit": files.pdf_kwaliteit(markdown)}
+    extra = {"kwaliteit": files.pdf_kwaliteit(markdown)}
+    if route is not None:
+        from . import pdf_marge
+
+        verslag = pdf_marge.zonder_margetekst(data, route).verslag
+        if verslag is not None:
+            extra["margetekst"] = verslag
+    return extra
 
 
 def _attach_pdf_images(data: bytes) -> tuple[Attachment, ...]:

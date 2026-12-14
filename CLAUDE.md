@@ -49,6 +49,7 @@ mdconv/
     formex_xml.py          Cellar-Formex-zip → raw-vorm voor de kennisbank
     xml_gedeeld.py         fail-closed XML-tabellen en nummerankers
     files.py               PDF via pdf-inspector (een PDF zonder tekstlaag is een weigering, geen terugval), rest via MarkItDown (beide lui geladen); `pdf_kwaliteit()` meet de omzetting
+    pdf_marge.py           gedraaide margetekst (NIST) uit een PDF halen vóór pdf-inspector, bytegetrouw en door pdf-inspector nagecontroleerd
     docx.py                Word-bestand → raw-vorm; generieke lezer met een `Kaart` per uitgever (HUDOC = `hudoc_docx.py`), koppen uit `outlineLvl`/`Heading N`, noten native, weigert wat het niet kent
     html_document.py       HTML-pagina → raw-vorm; container `<main>` → `<article>` → `[role=main]` en weigert als dat niet eenduidig is; bewaart alleen de gekozen inhoud als bron
     officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF

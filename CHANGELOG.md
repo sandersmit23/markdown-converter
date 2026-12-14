@@ -3,6 +3,31 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 14 december 2026 — PDF: gedraaide margetekst eruit vóór pdf-inspector (kb WP-128)
+
+NIST zet op elke pagina verticaal in de linkermarge "This publication is available free of charge from:
+https://doi.org/10.6028/NIST.SP.800-…". pdf-inspector voegde die run in de regel met dezelfde hoogte in: in SP 800-53
+Rev. 5 stond de zin 333 keer midden in een alinea en het DOI-stuk 98 keer vastgeplakt aan een woord, en de kennisbank
+hield het document daarom in `review/`.
+
+- **`mdconv/sources/pdf_marge.py`** (nieuw): kandidaten uit `extract_text_with_positions_bytes` (breedte 0, buiten de
+  tekstbreedte van de pagina, en dezelfde tekst op minstens twee pagina's: een jaartal dat één keer verticaal op de
+  omslag van een rapport staat, is inhoud), een eigen lezer van de inhoudsstroom die alleen tekstoperatoren van verticale runs
+  daarbuiten weghaalt, en de nieuwe stromen in een incrementele update achter het origineel. pdfium kon het ook, maar
+  herschreef de hele stroom, en pdf-inspector las dan elders andere woordgrenzen ("Matt hew").
+- **Controle door pdf-inspector**, per route: de rechtopstaande items gelijk, en de Markdown van `process_pdf_bytes`
+  (hele document) of `extract_pages_markdown_bytes` (per pagina) alleen de margetekst kwijt. Een pagina waar
+  pdf-inspector zonder de marge een regel of tabel anders opbouwt, houdt haar marge. Op 800-53r5 (hele document): 455
+  van de 490 pagina's zonder marge, de zin 493 → 38 keer, 15 s; op 800-53B 77 van 83.
+- `files._convert_pdf()` en `files.convert_pdf_pages()` lezen de PDF zonder marge; `_leg_pdf_vast()` zet in het
+  zijbestand `extra.margetekst` (wat er wegging, op hoeveel pagina's, welke pagina's hun marge hielden en waarom). De
+  bewaarde bronbytes blijven het origineel.
+- `pdfminer.six` wordt een directe afhankelijkheid (stond al in `requirements.lock`, via pdfplumber).
+- Tests: 757 (19 nieuw in `tests/test_pdf_marge.py`; op de oude code faalt het bestand al bij het importeren, en de
+  hele-documentroute gaf op de fixture 5 keer de zin in plaats van 4). Fixture: vijf pagina's van NIST SP 800-53B met
+  ongewijzigde inhoudsstromen (`tests/fixtures/pdf/`). Meetlat (alleen Formex): geen verschil (wetgeving 246/266,
+  hof 41/41).
+
 ## 8 november 2026 — BWB: nootreeksen, nootlijst, artikel zonder nummer en structuurtekst (kb WP-123)
 
 Cluster E van kb-plan 8, besluit 8.5: vier BWB-vormen die de omzetter weigerde. Samen vier van de vijf ontbrekende
