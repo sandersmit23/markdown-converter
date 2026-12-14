@@ -136,7 +136,7 @@ def _convert_pdf(data: bytes) -> str | None:
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(result.pdf_type)
-    markdown = (result.markdown or "").strip()
+    markdown = _zonder_tabellinks((result.markdown or "").strip())
     return markdown + "\n" if markdown else None
 
 
@@ -146,6 +146,14 @@ def _zonder_marge(data: bytes, route: str) -> bytes:
     from . import pdf_marge
 
     return pdf_marge.zonder_margetekst(data, route).data
+
+
+def _zonder_tabellinks(markdown: str) -> str:
+    """Een URL in een tabelcel als tekst in plaats van de link naar zichzelf die pdf-inspector
+    maakte, en die soms de celscheiding opslokt (`pdf_tabellinks`, kb WP-129)."""
+    from . import pdf_tabellinks
+
+    return pdf_tabellinks.zonder_tabellinks(markdown)[0]
 
 
 def _geen_tekstlaag(pdf_type: str) -> ConversionError:
@@ -187,7 +195,7 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste
     # paginavolgorde, dus de aanroeper mag gewoon "index + 1" als 1-gebaseerd
     # paginanummer gebruiken (zelfde telling als pdfimages -list).
-    pages = [(pm.markdown or "").strip() for pm in result.pages]
+    pages = [_zonder_tabellinks((pm.markdown or "").strip()) for pm in result.pages]
     return pages if any(pages) else None
 
 
