@@ -116,6 +116,25 @@ architectuur en verwijst hiernaartoe.
   van de maker in hetzelfde stuk, en een boom die zelf niet op leesvolgorde staat. In het zijbestand (`extra.boomvolgorde`) staat per
   stuk de pagina, en bij een weigering `niet_vervangen` met de reden. Van de 53 PDF's raakt dit er zes: SP 800-226 (21 stukken),
   IR 8062 (4), CSWP 40 (2), EDPB 07/2020, en twee VWS-consultatiestukken (elk 1).
+- **Een breuk in een zin wordt een breuk** (`mdconv/sources/pdf_breuken.py`, kb WP-137, 15 december 2026). De streep van een breuk is
+  een getekende lijn, en pdf-inspector ziet haar niet: teller en noemer komen los in de tekst, soms een regel hoger of op een eigen
+  regel. In SP 800-226 stond zo "set δ ≤ n²" waar de PDF "δ ≤ 1/n²" zegt, het omgekeerde advies, met alle tekens aanwezig.
+  - *Herkennen*: een streep op de rekenas van het teken ernaast (gemeten 0,25 lettergrootte boven de basislijn; elke andere lijn ligt op
+    of onder de basislijn), met de teller er helemaal boven en de noemer er helemaal onder, niets dat uitsteekt en geen verticale lijn
+    aan een eind. Een onderstreping, doorhaling, tabelrand of nootlijn haalt dat niet.
+  - *Plaats*: de tekst naast de breuk op de pagina moet in de Markdown op precies één plaats aansluiten, met niets ertussen dan stukken
+    van de breuk. Een stuk dat daar mist, moet precies één keer staan op de naad tussen twee regels van de pagina, of alleen op een regel.
+  - *Schrijven*: `1/n²`, zonder nadruk. Een klein hoger cijfer wordt "²"; een index blijft op de regel ("∆1"), zoals pdf-inspector haar
+    overal schrijft. Om een noemer van meer dan één letter of getal komen haakjes: `1/(n log n)`, want zonder haakjes is dat (1/n)·log n.
+    Was een stuk als lijstpunt gelezen ("2." van "n²."), dan wordt de zin weer één regel.
+  - *Nameten*: dezelfde tekens als ervoor plus de toegevoegde. Die staan met naam in het zijbestand.
+
+  Vast aan een letter of met een exponent erachter ("½ε", "(1/n)²") blijft een breuk staan: zonder streep betekent zij iets anders. Een
+  breuk zo groot als de regel is een formule en blijft staan, op één vorm na die helemaal na te rekenen is: één breuk van twee functies,
+  een vergelijkingsteken, een letter met een exponent (p. 21: `Pr[M(D1) ∈ S]/Pr[M(D2) ∈ S] ≤ e^ε`). De "^" is ook een toevoeging; een
+  verhoogde ε bestaat niet als teken. Elke herkende breuk staat in `extra.breuken`, hersteld of met `niet_hersteld` en de reden. Over de 53
+  PDF's van de kennisbank zijn het er 17, alle in SP 800-226: twaalf hersteld, vier in één formule op p. 86 en "½ε" op p. 88 niet.
+  Niet gezien wordt een breuk zonder getekende lijn, in een plaatje, of met een streep langer dan 200 punt.
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met

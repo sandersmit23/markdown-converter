@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: een breuk leest als breuk (kb WP-137)
+
+In NIST SP 800-226 zegt het kader op p. 26 "set δ ≤ 1/n²". pdf-inspector ziet de getekende breukstreep niet, en de Markdown zei "set δ ≤ n²",
+met de "1" een regel hoger in de zin. Negen breuken in de lopende tekst waren zo stuk, op acht verschillende manieren.
+
+- **`mdconv/sources/pdf_breuken.py`** (nieuw): herkent een breukstreep aan haar hoogte op de regel, zoekt de losse stukken tussen de woorden
+  die er op de pagina naast staan, en schrijft `1/n²` of `1/(n log n)`. De tekens zijn daarna dezelfde plus alleen de "/", "(", ")" en "^" die
+  met naam in het zijbestand staan. Wat niet te bewijzen is, blijft staan, met de reden.
+- Ook hersteld: ∆1/ε (p. 86), s/c (p. 88) en de definitie van ε-differential privacy op p. 21. Niet: de formule met vier breuken op p. 86, en
+  "½ε" op p. 88.
+- `files.leesbare_pdf()` en `files._in_de_markdown()` (was `_uit_de_boom`): na `pdf_boomvolgorde` en vóór de margerest. Verslag in `extra.breuken`.
+- Over de 53 PDF's van de kennisbank, beide routes: 52 byte-gelijk, ook het zijbestand; alleen SP 800-226 verandert.
+- Tests: 1029 (79 in `tests/test_pdf_breuken.py`, nieuw). Fixture: zes pagina's van SP 800-226, met hun boom.
+
 ## 15 december 2026 — PDF: margetekst op de pagina's die haar in de PDF houden (kb WP-135)
 
 `pdf_marge` haalt gedraaide margetekst alleen uit de PDF als pdf-inspector de rest daarna hetzelfde leest. Op acht pagina's van NISTIR

@@ -9,7 +9,7 @@ from collections import Counter
 
 import pytest
 
-from mdconv.sources import files, pdf_boomvolgorde as V, pdf_marge
+from mdconv.sources import files, pdf_boomvolgorde as V, pdf_breuken, pdf_marge
 from mdconv.sources.pdf_boom import _Teken
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "pdf"
@@ -73,7 +73,9 @@ def test_een_kop_in_stukken_wordt_een_kop(route):
 
 
 @pytest.mark.parametrize("route", pdf_marge.ROUTES)
-def test_dezelfde_woorden_en_tekens(route):
+def test_dezelfde_woorden_en_tekens(route, monkeypatch):
+    # Zonder de stap erna: op p. 36 krijgt de breuk "1/n²" daar haar "/" (`test_pdf_breuken.py`).
+    monkeypatch.setattr(pdf_breuken, "breuken", lambda data, route="document": pdf_breuken.Resultaat(data))
     assert V._woorden(_nieuw(route)) == V._woorden(_oud(route))
     assert V._tekens(_nieuw(route)) == V._tekens(_oud(route))
 

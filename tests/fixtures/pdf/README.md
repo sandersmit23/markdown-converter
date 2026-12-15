@@ -88,3 +88,10 @@
   waar de boom van de maker zelf dwars doorheen loopt, en pagina 4 begint met haar marge. Geknipt met hetzelfde eigen script als
   `nist-cswp-40-uittreksel.pdf`; nagemeten dat tekst en plaats van de items van `pdf_inspector.extract_text_with_positions_bytes` op alle vijf
   de pagina's gelijk zijn aan die van het origineel. Een werk van de Amerikaanse federale overheid, en niet in `holdout/set.txt`.
+
+- `nist-sp-800-226-breuken.pdf` (kb WP-137, 15 december 2026): de pagina's 21, 26, 27, 36, 86 en 88 van NIST SP 800-226 (zelfde bron en
+  sha256 als `nist-sp-800-226-kaders.pdf`). Acht breuken in een zin, elk anders stukgelezen (`pdf_breuken`); de definitie van ε-differential
+  privacy (p. 21); een formule met vier breuken (p. 86) en "½ε" (p. 88), die moeten blijven staan. Geknipt met hetzelfde eigen script als
+  `nist-cswp-40-uittreksel.pdf`, uit de PDF zoals `files.leesbare_pdf` haar aan pdf-inspector geeft. Nagemeten dat de Markdown van alle zes
+  de pagina's, per pagina gelezen, gelijk is aan die van het origineel. Als geheel gelezen verschilt alleen het niveau van drie koppen,
+  want dat telt pdf-inspector over het hele document.

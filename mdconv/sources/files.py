@@ -137,7 +137,7 @@ def _convert_pdf(data: bytes) -> str | None:
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(result.pdf_type)
-    markdown = _uit_de_boom(_zonder_tabellinks((result.markdown or "").strip()), leesbaar, "document")
+    markdown = _in_de_markdown(_zonder_tabellinks((result.markdown or "").strip()), leesbaar, "document")
     markdown = _zonder_margerest({None: markdown}, blijft)[0][None]
     return markdown + "\n" if markdown else None
 
@@ -154,7 +154,9 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
     - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133);
     - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133);
     - `boomvolgorde`: lopende tekst die hij dwars door een kader las, en een kop in stukken (`pdf_boomvolgorde`, kb WP-134).
-      Deze drie veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`);
+    - `breuken`: een breuk waarvan hij teller en noemer los in de tekst zette (`pdf_breuken`, kb WP-137). Na `boomvolgorde`,
+      want zij zoekt de tekst naast de breuk zoals die op de pagina staat.
+      Deze vier veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_in_de_markdown`);
     - `margerest`: de margetekst van een pagina die haar in de PDF houdt, uit de Markdown (`pdf_marge.margerest`, kb WP-135).
       Als allerlaatste (`_zonder_margerest`), want zonder de marge zou `boomvolgorde` op p. 9 van NISTIR 8062 een goede
       lezing vervangen door die van een boom die daar zelf dwars door een kader loopt.
@@ -169,7 +171,7 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
 
 def _lees_pdf(data: bytes, route: str) -> tuple[bytes, dict, object]:
     """`leesbare_pdf` zonder de laatste stap, met de pagina's waar die nog voor nodig is (`pdf_marge.Blijft` of None)."""
-    from . import (pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_figuurtekst, pdf_ligaturen, pdf_marge,
+    from . import (pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_breuken, pdf_figuurtekst, pdf_ligaturen, pdf_marge,
                    pdf_paginatabel)
 
     verslagen, blijft = {}, None
@@ -179,7 +181,8 @@ def _lees_pdf(data: bytes, route: str) -> tuple[bytes, dict, object]:
                        ("paginatabel", pdf_paginatabel.zonder_paginatabel),
                        ("boomtabel", pdf_boomtabel.boomtabellen),
                        ("boomnoot", pdf_boomnoot.boomnoten),
-                       ("boomvolgorde", pdf_boomvolgorde.boomvolgorde)):
+                       ("boomvolgorde", pdf_boomvolgorde.boomvolgorde),
+                       ("breuken", pdf_breuken.breuken)):
         resultaat = stap(data, route)
         data = resultaat.data
         if resultaat.verslag is not None:
@@ -207,7 +210,7 @@ def _margerest_verslag(leesbaar: bytes, route: str, blijft) -> dict | None:
 
     md = pdf_marge._markdown(leesbaar, route)
     delen = md if isinstance(md, dict) else {None: md}
-    return _zonder_margerest({nr: _uit_de_boom(_zonder_tabellinks((t or "").strip()), leesbaar, route, nr)
+    return _zonder_margerest({nr: _in_de_markdown(_zonder_tabellinks((t or "").strip()), leesbaar, route, nr)
                               for nr, t in delen.items()}, blijft)[1]
 
 
@@ -219,15 +222,17 @@ def _zonder_tabellinks(markdown: str) -> str:
     return pdf_tabellinks.zonder_tabellinks(markdown)[0]
 
 
-def _uit_de_boom(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
+def _in_de_markdown(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
     """Een tabel die pdf-inspector door elkaar las, een noot waarvan hij de beginletters verplaatste en tekst die hij dwars
     door een kader las, hersteld met de structuurboom van de PDF (`pdf_boomtabel` en `pdf_boomnoot`, kb WP-133;
-    `pdf_boomvolgorde`, kb WP-134). `leesbaar` zijn de bytes die pdf-inspector las."""
-    from . import pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde
+    `pdf_boomvolgorde`, kb WP-134), en daarna een breuk naar de plaats van haar tekens op de pagina (`pdf_breuken`, kb
+    WP-137). `leesbaar` zijn de bytes die pdf-inspector las."""
+    from . import pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_breuken
 
     markdown = pdf_boomtabel.met_boomtabellen(markdown, leesbaar, route, pagina)
     markdown = pdf_boomnoot.met_boomnoten(markdown, leesbaar, route, pagina)
-    return pdf_boomvolgorde.met_boomvolgorde(markdown, leesbaar, route, pagina)
+    markdown = pdf_boomvolgorde.met_boomvolgorde(markdown, leesbaar, route, pagina)
+    return pdf_breuken.met_breuken(markdown, leesbaar, route, pagina)
 
 
 def _geen_tekstlaag(pdf_type: str) -> ConversionError:
@@ -270,7 +275,7 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste
     # paginavolgorde, dus de aanroeper mag gewoon "index + 1" als 1-gebaseerd
     # paginanummer gebruiken (zelfde telling als pdfimages -list).
-    per_pagina = {nr: _uit_de_boom(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
+    per_pagina = {nr: _in_de_markdown(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
                   for nr, pm in enumerate(result.pages, 1)}
     pages = list(_zonder_margerest(per_pagina, blijft)[0].values())
     return pages if any(pages) else None

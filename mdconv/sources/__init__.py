@@ -392,7 +392,8 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
     welke, en bij een die niet vervangen kon worden de reden (kb WP-133). Kreeg een noot haar beginletters terug
     (`pdf_boomnoot`), dan staat onder `boomnoot` welke noot en welke letters. Las hij lopende tekst dwars door een kader
     of een kop in stukken (`pdf_boomvolgorde`), dan staat onder `boomvolgorde` op welke pagina de volgorde uit de boom
-    komt, en waar dat niet kon de reden (kb WP-134).
+    komt, en waar dat niet kon de reden (kb WP-134). Zette hij teller en noemer van een breuk los in de tekst
+    (`pdf_breuken`), dan staat onder `breuken` elke breuk, met de toegevoegde tekens of de reden waarom niet (kb WP-137).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)
