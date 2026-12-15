@@ -3,6 +3,15 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — Een vergelijking over alle PDF's zonder dubbel werk (kb WP-138)
+
+- **`meetlat/pdf_vergelijk.py`** (nieuw): de PDF-route van een git-ref tegen de werkboom, over een map PDF's en in beide routes. De oude kant
+  wordt één keer gemaakt; een uitkomst wordt alleen hergebruikt bij dezelfde code, dezelfde pakketten, dezelfde PDF en dezelfde route.
+  `--alleen` beperkt de vergelijking tijdens het bouwen.
+- Gemeten op de 53 PDF's van de kennisbank: 212 van 212 bestanden gelijk aan het script dat er eerst voor gebruikt werd. Dat deed 322 s over
+  één kant; nu duren twee kanten samen 315 s, en na een wijziging alleen de nieuwe kant, 198 s.
+- De omzetter zelf is niet gewijzigd. Tests: 7 nieuw, met een nagemaakte `mdconv`.
+
 ## 15 december 2026 — PDF: een breuk leest als breuk (kb WP-137)
 
 In NIST SP 800-226 zegt het kader op p. 26 "set δ ≤ 1/n²". pdf-inspector ziet de getekende breukstreep niet, en de Markdown zei "set δ ≤ n²",
