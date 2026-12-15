@@ -106,7 +106,7 @@ def test_beide_routes(monkeypatch):
 
     import sys
     monkeypatch.setitem(sys.modules, "pdf_inspector", _Inspector)
-    monkeypatch.setattr(files, "_zonder_marge", lambda data, route: data)
+    monkeypatch.setattr(files, "leesbare_pdf", lambda data, route: (data, {}))
     verwacht = KOP + "|1-1-2026|Redactioneel|Lees https://example.org/a.html”|12|"
     assert files._convert_pdf(b"%PDF") == verwacht + "\n"
     assert files.convert_pdf_pages(b"%PDF") == [verwacht]

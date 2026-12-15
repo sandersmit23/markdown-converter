@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: afgekapte ligaturen voluit (kb WP-131)
+
+In NIST SP 800-188 geeft de tekstcodering (`ToUnicode`) van de PDF voor elke ligatuur alleen de eerste letter:
+"identifcation", "diferential". Elke lezer krijgt dat, er staat geen `�`, en de kennisbank hield het document in `review/`.
+
+- **`mdconv/sources/pdf_ligaturen.py`** (nieuw): de letters komen uit de glyphnaam in het lettertype (`/Differences` of de
+  ingebouwde codering van het Type 1-programma), en alleen als de tekstcodering daar een eigen begin van geeft. Alleen die waarde
+  verandert, in een incrementele update. Controle door pdf-inspector: dezelfde items op dezelfde plek en dezelfde Markdown, op
+  de aangevulde letters na, en een afbreking die hij nu samenvoegt omdat hij het woord elders herkent. Op 800-188: 1445 keer.
+- `files.leesbare_pdf()` vervangt `_zonder_marge()` en geeft ook de verslagen, zodat omzetting en zijbestand dezelfde keten
+  van ingrepen lopen. Nieuw in het zijbestand: `extra.ligaturen`.
+- Over de 53 verschillende PDF's van de kennisbank: 52 byte-gelijk, alleen 800-188 anders.
+- Tests: 805 (28 in `tests/test_pdf_ligaturen.py`, nieuw). Fixture: drie pagina's van 800-188.
+
 ## 14 december 2026 — PDF: Figure 1 en URL's in tabelcellen (kb WP-129)
 
 Na WP-128 hielden twee fouten NIST SP 800-53 Rev. 5 in de kennisbank in `review/`: pdf-inspector las p. 36 (§2.2 met

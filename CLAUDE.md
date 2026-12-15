@@ -49,6 +49,7 @@ mdconv/
     formex_xml.py          Cellar-Formex-zip → raw-vorm voor de kennisbank
     xml_gedeeld.py         fail-closed XML-tabellen en nummerankers
     files.py               PDF via pdf-inspector (een PDF zonder tekstlaag is een weigering, geen terugval), rest via MarkItDown (beide lui geladen); `pdf_kwaliteit()` meet de omzetting
+    pdf_ligaturen.py       een ligatuur die de tekstcodering tot haar eerste letter afkapt ("identifcation"), voluit uit de glyphnaam
     pdf_marge.py           gedraaide margetekst (NIST) uit een PDF halen vóór pdf-inspector, bytegetrouw en door pdf-inspector nagecontroleerd
     pdf_paginatabel.py     een pagina die pdf-inspector van kop tot voet als één tabel leest (Figure 1, NIST), zonder haar lijnen herlezen, nagecontroleerd
     pdf_tabellinks.py      een URL in een tabelcel als kale tekst, niet als link die de celscheiding opslokt

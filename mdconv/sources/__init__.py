@@ -385,22 +385,14 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
     margetekst las (`pdf_marge`): wat er wegging en welke pagina's hun marge hielden, staat
     dan onder `margetekst`, zodat de weggelaten tekst niet stil verdwijnt (kb WP-128). Las hij
     een pagina zonder haar getekende lijnen omdat hij haar anders van kop tot voet als tabel las
-    (`pdf_paginatabel`), dan staan die pagina's onder `paginatabel` (kb WP-129).
+    (`pdf_paginatabel`), dan staan die pagina's onder `paginatabel` (kb WP-129). Vulde hij een
+    afgekapte ligatuur aan (`pdf_ligaturen`), dan staat onder `ligaturen` welke en hoe vaak (kb WP-131).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)
     extra = {"kwaliteit": files.pdf_kwaliteit(markdown)}
     if route is not None:
-        from . import pdf_marge
-
-        verslag = pdf_marge.zonder_margetekst(data, route).verslag
-        if verslag is not None:
-            extra["margetekst"] = verslag
-        from . import pdf_paginatabel
-
-        verslag = pdf_paginatabel.zonder_paginatabel(pdf_marge.zonder_margetekst(data, route).data, route).verslag
-        if verslag is not None:
-            extra["paginatabel"] = verslag
+        extra.update(files.leesbare_pdf(data, route)[1])
     return extra
 
 

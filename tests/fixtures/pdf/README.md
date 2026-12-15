@@ -34,3 +34,13 @@
   die pagina van lopende kop tot voet als één tabel van elf kolommen (`pdf_paginatabel`). Tien pagina's in plaats van
   drie, omdat `process_pdf_bytes` de lopende kop en de voet pas als meubilair herkent als ze vaak genoeg terugkomen:
   met drie pagina's las hij het hele uittreksel anders, en de controle op de hele-documentroute weigerde terecht.
+
+- `nist-sp-800-188-uittreksel.pdf` (kb WP-131, 15 december 2026): de pagina's 10, 24 en 29 van NIST SP 800-188
+  (*De-Identifying Government Datasets: Techniques and Governance*, september 2023),
+  `https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf` (sha256 van het geheel
+  `ae50872a59d8fdd287d46baaf324da204d019849c03f13ad1d9bf76ab9be81c0`). Ook een werk van de Amerikaanse federale
+  overheid. Geknipt met pdfium (`import_pages`); per pagina nagemeten dat de tekst van de items van
+  `pdf_inspector.extract_text_with_positions_bytes` gelijk is aan die van het origineel. Niet in `holdout/set.txt`.
+
+  De tekstcodering geeft voor een ligatuur alleen de eerste letter ("identifcation", `pdf_ligaturen`). Pagina 1 heeft een
+  `ff`, pagina 2 een `fl` en het woord "definitions", en pagina 3 datzelfde woord afgebroken aan het regeleinde.

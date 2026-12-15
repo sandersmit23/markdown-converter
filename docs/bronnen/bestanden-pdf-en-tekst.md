@@ -53,6 +53,10 @@ architectuur en verwijst hiernaartoe.
   byte uit de stroom van die pagina (incrementele update, zoals bij de marge); pdf-inspector moet daarna
   dezelfde tekens op de pagina lezen, elke andere pagina gelijk, en in de route alleen die tabel anders.
   Wat herlezen werd, staat in het zijbestand onder `extra.paginatabel`.
+- **Een afgekapte ligatuur wordt voluit geschreven** (`mdconv/sources/pdf_ligaturen.py`, kb WP-131, 15 december 2026).
+  Anders dan bij de onvertaalde glyphs hierboven staat er geen `�`: de tekstcodering geeft voor `fi` gewoon `f`, en
+  "identifcation" ziet er heel uit. De glyphnaam in het lettertype is het bewijs; zonder zo'n naam, of als naam en
+  codering elkaar tegenspreken, verandert er niets. Wat hersteld werd, staat in het zijbestand onder `extra.ligaturen`.
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met

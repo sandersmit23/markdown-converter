@@ -131,7 +131,7 @@ def _convert_pdf(data: bytes) -> str | None:
     except ImportError:  # pragma: no cover — dependency ontbreekt
         return None
     try:
-        result = pdf_inspector.process_pdf_bytes(_zonder_marge(data, "document"))
+        result = pdf_inspector.process_pdf_bytes(leesbare_pdf(data, "document")[0])
     except Exception:  # noqa: BLE001 — corrupte PDF: laat MarkItDown het proberen
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
@@ -140,14 +140,28 @@ def _convert_pdf(data: bytes) -> str | None:
     return markdown + "\n" if markdown else None
 
 
-def _zonder_marge(data: bytes, route: str) -> bytes:
-    """De PDF zoals pdf-inspector hem moet lezen: zonder gedraaide margetekst als die er
-    bewezen veilig uit kan (`pdf_marge`, kb WP-128), en daarna een pagina die hij van lopende
-    kop tot voet als één tabel las, zonder haar getekende lijnen (`pdf_paginatabel`, kb WP-129).
-    Lui geladen, net als pdf-inspector."""
-    from . import pdf_marge, pdf_paginatabel
+def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
+    """De PDF zoals pdf-inspector hem moet lezen, en per ingreep het verslag voor het zijbestand:
 
-    return pdf_paginatabel.zonder_paginatabel(pdf_marge.zonder_margetekst(data, route).data, route).data
+    - `ligaturen`: een ligatuur die de tekstcodering tot haar eerste letter afkapte, voluit
+      (`pdf_ligaturen`, kb WP-131). Eerst, want de twee hierna vergelijken tekst;
+    - `margetekst`: gedraaide margetekst eruit als dat bewezen veilig kan (`pdf_marge`, kb WP-128);
+    - `paginatabel`: een pagina die hij van lopende kop tot voet als één tabel las, zonder haar
+      getekende lijnen (`pdf_paginatabel`, kb WP-129).
+
+    Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
+    Lui geladen, net als pdf-inspector."""
+    from . import pdf_ligaturen, pdf_marge, pdf_paginatabel
+
+    verslagen = {}
+    for naam, stap in (("ligaturen", pdf_ligaturen.met_ligaturen),
+                       ("margetekst", pdf_marge.zonder_margetekst),
+                       ("paginatabel", pdf_paginatabel.zonder_paginatabel)):
+        resultaat = stap(data, route)
+        data = resultaat.data
+        if resultaat.verslag is not None:
+            verslagen[naam] = resultaat.verslag
+    return data, verslagen
 
 
 def _zonder_tabellinks(markdown: str) -> str:
@@ -191,7 +205,7 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     if classification.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(classification.pdf_type)
     try:
-        result = pdf_inspector.extract_pages_markdown_bytes(_zonder_marge(data, "paginas"))
+        result = pdf_inspector.extract_pages_markdown_bytes(leesbare_pdf(data, "paginas")[0])
     except Exception:  # noqa: BLE001
         return None
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste
