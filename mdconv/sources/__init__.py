@@ -388,6 +388,8 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
     (`pdf_paginatabel`), dan staan die pagina's onder `paginatabel` (kb WP-129). Vulde hij een
     afgekapte ligatuur aan (`pdf_ligaturen`), dan staat onder `ligaturen` welke en hoe vaak (kb WP-131). Las hij
     de tekst in een geplakte figuur niet mee (`pdf_figuurtekst`), dan staat zij onder `figuurtekst` (kb WP-132).
+    Kwam een tabel uit de structuurboom omdat hij haar door elkaar las (`pdf_boomtabel`), dan staat onder `boomtabel`
+    welke, en bij een die niet vervangen kon worden de reden (kb WP-133).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)

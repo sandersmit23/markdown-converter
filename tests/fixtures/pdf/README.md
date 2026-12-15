@@ -55,7 +55,15 @@
   (sha256 van het geheel
   `36568d5056587186bcaffc7cd47a81a0b6634fc227e70bbba5787de3744e193f`). De piramide staat rechts in de alinea, en haar labels kwamen in de zinnen.
 
-  Deze twee zijn niet met pdfium geknipt, want `import_pages` laat de structuurboom vallen en die is hier het bewijs. Een eigen
+  De vorige twee zijn niet met pdfium geknipt, want `import_pages` laat de structuurboom vallen en die is hier het bewijs. Een eigen
   script schreef de objecten van de pagina's over (stromen byte voor byte) met hun tak van de boom; nagemeten dat tekst en plaats van de
   items van `pdf_inspector.extract_text_with_positions_bytes` gelijk zijn aan die van het origineel. Ook werken van de
   Amerikaanse federale overheid, en niet in `holdout/set.txt`.
+
+- `nist-cswp-40-uittreksel.pdf` (kb WP-133, 15 december 2026): de pagina's 29, 30, 31, 36, 37 en 39 van NIST CSWP 40 (*NIST
+  Privacy Framework 1.1*, 8 december 2026), `https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.40.pdf` (sha256 van het geheel
+  `5480b867492237ba6ea1ae9814f3256d316e0afb1f11b14ef265f42208b6b8d5`). Pagina 1 is Table 1, de andere vijf zijn de Core-tabel van bijlage A
+  (`pdf_boomtabel`). Tussen 2 en 3 loopt een categorie door met lege cellen, tussen 4 en 5 breekt de tekst van een categorie
+  midden in de zin af, en pagina 6 herhaalt de kopregel binnen de boom. Ook een eigen script, dat de boom van boven naar beneden
+  bewaart (met de lege cellen); nagemeten dat de items van `pdf_inspector.extract_text_with_positions_bytes` op alle zes pagina's
+  gelijk zijn aan die van het origineel. Een werk van de Amerikaanse federale overheid, en niet in `holdout/set.txt`.

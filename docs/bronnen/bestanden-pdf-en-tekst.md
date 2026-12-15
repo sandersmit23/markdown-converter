@@ -73,6 +73,24 @@ architectuur en verwijst hiernaartoe.
   **`volgorde_anders` vraagt lezen**: op die pagina's koos pdf-inspector zonder de labels een andere leesvolgorde. In 800-226 ziet
   hij op p. 48 en 71 dan twee kolommen naast een kader, en leest hij de alinea's door elkaar. Dat houdt de ingreep niet tegen.
   pdfium (`pypdfium2`) komt mee met `markitdown[pdf]`; ontbreekt het, dan blijft onzichtbare tekst staan, met de reden.
+- **Een tabel die pdf-inspector door elkaar las, komt uit de structuurboom** (`mdconv/sources/pdf_boomtabel.py`, met de
+  lezer `pdf_boom.py`; kb WP-133, 15 december 2026). In NIST CSWP 40 stonden de 138 uitkomsten van de Core-tabel verspreid over
+  de cellen: het nummer `ID.RA-P3` in de ene, zijn tekst in stukken in twee andere. De PDF zegt zelf wat in welke cel hoort. Twee
+  eisen, allebei geteld:
+  - *pdf-inspector spreekt zichzelf tegen*: de tabel heeft volgens de boom een kolom waarin elke cel met een eigen code begint
+    (`ID-P`, `ID.RA-P`, `ID.RA-P3`), en de Markdown heeft twee van die codes in één rij, een code zonder haar tekst, of de codes
+    van één kolom in meer dan één kolom;
+  - *dezelfde woorden in dezelfde aantallen*, in precies één stuk van de Markdown. Alleen de herhaalde kopregel en een regel die
+    buiten de boom op minstens twee pagina's van de tabel terugkomt (lopende kop), tellen niet mee en vallen weg.
+
+  De vorm: begint in één kolom elke cel met een unieke uitkomstcode (`XX.YY-P<n>:`), dan elke functie, categorie en uitkomst op een
+  eigen regel, want de kennisbank kan in een tabelcel geen anker zetten. Anders een gewone tabel. Het merkteken "A" of "I" naast een
+  uitkomst (de relatie met het Cybersecurity Framework) is een eigen cel en staat achter de tekst waar het bij hoort. Een cel die
+  op de volgende pagina doorloopt, wordt één regel.
+  De bytes veranderen niet; de vervanging gebeurt in de Markdown, na `pdf_tabellinks`. In het zijbestand (`extra.boomtabel`) staan
+  per tabel de pagina's, de rijen, de tegenspraak, en bij een weigering `niet_vervangen` met de reden. Van de 35 PDF's met een boom
+  (185 `Table`-elementen) raakt dit alleen CSWP 40: Table 1 als tabel en de Core per regel.
+  **De boom is geen betere pdf-inspector**: 98 van die 185 hebben geen kopregel met rijen eronder, en in andere PDF's mist hij tekst.
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met

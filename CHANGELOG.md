@@ -3,6 +3,22 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: een tabel uit de structuurboom (kb WP-133)
+
+pdf-inspector las de Core-tabel van NIST CSWP 40 (bijlage A, tien pagina's, 138 uitkomsten) door elkaar: het nummer van een
+uitkomst in de ene cel, haar tekst in stukken in twee andere. De woorden waren er allemaal, dus geen controle zag het.
+
+- **`mdconv/sources/pdf_boom.py`** (nieuw): leest de structuurboom (`StructTreeRoot`) met `RoleMap`, de pagina per element en de
+  tekst per `MCID`, ook in een Form XObject. Weet niets van een bepaald document.
+- **`mdconv/sources/pdf_boomtabel.py`** (nieuw): vervangt een tabel in de Markdown door die uit de boom als pdf-inspector zichzelf
+  daar tegenspreekt (twee codes in één rij, een code zonder tekst, de codes van één kolom in meer kolommen) én de woorden in
+  dezelfde aantallen gelijk zijn, herhaalde kopregel en lopende kop afgetrokken. Met uitkomstcodes (`XX.YY-P<n>:`) één regel per
+  functie, categorie en uitkomst; anders een gewone tabel. Anders blijft de oude lezing, met de reden.
+- `files.leesbare_pdf()`: een laatste stap die alleen het verslag geeft (`extra.boomtabel`); de bytes blijven gelijk.
+- Over de 53 verschillende PDF's van de kennisbank, beide routes: 52 byte-gelijk, ook het zijbestandverslag. In CSWP 40 verdwijnen
+  alleen negen lopende koppen en negen kopregels binnen de tabel; er komt geen woord bij.
+- Tests: 871 (31 in `tests/test_pdf_boomtabel.py`, nieuw). Fixture: zes pagina's van CSWP 40, met hun boom.
+
 ## 15 december 2026 — PDF: tekst in een geplakte figuur (kb WP-132)
 
 pdf-inspector leest de tekst in een Form XObject als tekst van de pagina, ook als zij buiten de uitsnede valt. In NIST SP
