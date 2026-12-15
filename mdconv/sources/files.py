@@ -151,12 +151,14 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
     - `paginatabel`: een pagina die hij van lopende kop tot voet als één tabel las, zonder haar
       getekende lijnen (`pdf_paginatabel`, kb WP-129);
     - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133);
-    - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133). Deze twee komen als
-      laatste en veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`).
+    - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133);
+    - `boomvolgorde`: lopende tekst die hij dwars door een kader las, en een kop in stukken (`pdf_boomvolgorde`, kb WP-134).
+      Deze drie komen als laatste en veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`).
 
     Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
     Lui geladen, net als pdf-inspector."""
-    from . import pdf_boomnoot, pdf_boomtabel, pdf_figuurtekst, pdf_ligaturen, pdf_marge, pdf_paginatabel
+    from . import (pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_figuurtekst, pdf_ligaturen, pdf_marge,
+                   pdf_paginatabel)
 
     verslagen = {}
     for naam, stap in (("ligaturen", pdf_ligaturen.met_ligaturen),
@@ -164,7 +166,8 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
                        ("margetekst", pdf_marge.zonder_margetekst),
                        ("paginatabel", pdf_paginatabel.zonder_paginatabel),
                        ("boomtabel", pdf_boomtabel.boomtabellen),
-                       ("boomnoot", pdf_boomnoot.boomnoten)):
+                       ("boomnoot", pdf_boomnoot.boomnoten),
+                       ("boomvolgorde", pdf_boomvolgorde.boomvolgorde)):
         resultaat = stap(data, route)
         data = resultaat.data
         if resultaat.verslag is not None:
@@ -181,13 +184,14 @@ def _zonder_tabellinks(markdown: str) -> str:
 
 
 def _uit_de_boom(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
-    """Een tabel die pdf-inspector door elkaar las en een noot waarvan hij de beginletters verplaatste, hersteld met de
-    structuurboom van de PDF (`pdf_boomtabel` en `pdf_boomnoot`, kb WP-133). `leesbaar` zijn de bytes die
-    pdf-inspector las."""
-    from . import pdf_boomnoot, pdf_boomtabel
+    """Een tabel die pdf-inspector door elkaar las, een noot waarvan hij de beginletters verplaatste en tekst die hij dwars
+    door een kader las, hersteld met de structuurboom van de PDF (`pdf_boomtabel` en `pdf_boomnoot`, kb WP-133;
+    `pdf_boomvolgorde`, kb WP-134). `leesbaar` zijn de bytes die pdf-inspector las."""
+    from . import pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde
 
     markdown = pdf_boomtabel.met_boomtabellen(markdown, leesbaar, route, pagina)
-    return pdf_boomnoot.met_boomnoten(markdown, leesbaar, route, pagina)
+    markdown = pdf_boomnoot.met_boomnoten(markdown, leesbaar, route, pagina)
+    return pdf_boomvolgorde.met_boomvolgorde(markdown, leesbaar, route, pagina)
 
 
 def _geen_tekstlaag(pdf_type: str) -> ConversionError:

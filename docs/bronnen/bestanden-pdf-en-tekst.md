@@ -97,6 +97,17 @@ architectuur en verwijst hiernaartoe.
   De tekst komt niet uit de boom: alleen die letters (hooguit drie) verhuizen, als de noot daarna zonder witruimte en opmaak teken voor
   teken gelijk is aan die in de boom en er maar één plaats is waar dat past. In het zijbestand (`extra.boomnoot`) staan pagina,
   noot en letters. Van de 53 PDF's van de kennisbank raakt dit alleen CSWP 40: noot 1, 4–7 en 10–13.
+- **Tekst naast een kader komt weer op volgorde** (`mdconv/sources/pdf_boomvolgorde.py`, kb WP-134, 15 december 2026). Loopt de
+  tekst om een kader heen, dan leest pdf-inspector er regel voor regel dwars doorheen: "The user-level unit of privacy is an
+  excellent de- **Privacy Hazard:** *user-level pri-* fault and generally …" (SP 800-226). De woorden zijn er allemaal, dus geen
+  controle zag het. Elk woord van de Markdown krijgt zijn plaats in de structuurboom, en alleen waar een alinea van de boom in
+  haar geheel binnen een andere staat, of waar een kop in stukken staat ("Mixing Differential Privacy …" / "2.6."), komen de
+  stukken Markdown in de volgorde van de boom. Er wordt niets uit de boom overgenomen, opmaak gaat mee, en elk woord en elk teken
+  moet er daarna even vaak staan. Wat op een pagina op volgorde stond, blijft zoals het was, ook als de boom het anders heeft.
+  De stap weigert, en laat de oude lezing staan, bij een woord dat de boom niet kent, een alinea die er niet helemaal is, een tabel
+  van de maker in hetzelfde stuk, en een boom die zelf niet op leesvolgorde staat. In het zijbestand (`extra.boomvolgorde`) staat per
+  stuk de pagina, en bij een weigering `niet_vervangen` met de reden. Van de 53 PDF's raakt dit er zes: SP 800-226 (21 stukken),
+  IR 8062 (4), CSWP 40 (2), EDPB 07/2020, en twee VWS-consultatiestukken (elk 1).
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met

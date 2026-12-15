@@ -390,7 +390,9 @@ def _leg_pdf_vast(data: bytes, markdown: str, source_url: str | None, document_i
     de tekst in een geplakte figuur niet mee (`pdf_figuurtekst`), dan staat zij onder `figuurtekst` (kb WP-132).
     Kwam een tabel uit de structuurboom omdat hij haar door elkaar las (`pdf_boomtabel`), dan staat onder `boomtabel`
     welke, en bij een die niet vervangen kon worden de reden (kb WP-133). Kreeg een noot haar beginletters terug
-    (`pdf_boomnoot`), dan staat onder `boomnoot` welke noot en welke letters.
+    (`pdf_boomnoot`), dan staat onder `boomnoot` welke noot en welke letters. Las hij lopende tekst dwars door een kader
+    of een kop in stukken (`pdf_boomvolgorde`), dan staat onder `boomvolgorde` op welke pagina de volgorde uit de boom
+    komt, en waar dat niet kon de reden (kb WP-134).
     """
     record_source(data, media_type="application/pdf", source_format="pdf",
                   source_url=source_url or "", identifier=document_id)

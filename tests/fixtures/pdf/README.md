@@ -72,3 +72,11 @@
   eigen script. Op pagina 1 staat noot 1 en op pagina 2 noot 10 tot en met 12, waarvan pdf-inspector de eerste letter achter de
   eerste regel zet (`pdf_boomnoot`). Nagemeten dat de Markdown van beide pagina's gelijk is aan die van het origineel; de
   linkannotaties zijn niet overgenomen.
+
+- `nist-sp-800-226-kaders.pdf` (kb WP-134, 15 december 2026): de pagina's 34, 36, 37, 48 en 71 van NIST SP 800-226 (*Guidelines for
+  Evaluating Differential Privacy Guarantees*, maart 2025), `https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-226.pdf`
+  (sha256 van het geheel `36568d5056587186bcaffc7cd47a81a0b6634fc227e70bbba5787de3744e193f`). Tien kaders "Privacy Hazard" waar de
+  tekst omheen loopt, twee figuren met dezelfde tekst (p. 36), en de kop van §2.6 in stukken (p. 37) (`pdf_boomvolgorde`). Geknipt met
+  hetzelfde eigen script als `nist-cswp-40-uittreksel.pdf`, uit de PDF zoals `files.leesbare_pdf` haar aan pdf-inspector geeft (dus zonder
+  de tekst in de figuren). Nagemeten dat de Markdown van alle vijf de pagina's gelijk is aan die van het origineel. Een werk van de
+  Amerikaanse federale overheid, en niet in `holdout/set.txt`.

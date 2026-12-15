@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: tekst naast een kader, in de volgorde van de structuurboom (kb WP-134)
+
+In NIST SP 800-226 loopt de tekst om 25 kaders "Privacy Hazard" heen. pdf-inspector las zo'n pagina van links naar rechts, dus
+dwars door het kader. Bij 14 van de 25 stond het kader in een zin, een kop of een tabel, of was de alinea ernaast in stukken. De
+kop van §2.6 stond achterstevoren ("Mixing Differential Privacy …", dan "2.6.").
+
+- **`mdconv/sources/pdf_boomvolgorde.py`** (nieuw): legt elk woord van de Markdown op zijn plaats in de structuurboom, en zet alleen
+  daar waar een alinea helemaal binnen een andere staat, of een kop in stukken, de stukken Markdown op volgorde. Geen tekst uit
+  de boom, dezelfde woorden en tekens, en bij twijfel de oude lezing met de reden.
+- `files.leesbare_pdf()` en `files._uit_de_boom()`: als laatste, na de noten. Verslag in `extra.boomvolgorde`.
+- Over de 53 PDF's van de kennisbank, beide routes: 47 met byte-gelijke Markdown. Het zijbestand krijgt ook bij vijf andere een
+  regel, omdat een stuk daar geweigerd werd. De zes: SP 800-226, IR 8062, CSWP 40, EDPB 07/2020 en twee VWS-consultatiestukken.
+- Tests: 930 (41 in `tests/test_pdf_boomvolgorde.py`, nieuw). Fixture: vijf pagina's van SP 800-226, met hun boom.
+
 ## 15 december 2026 — PDF: beginletters van een voetnoot (kb WP-133, deel B)
 
 In NIST CSWP 40 stond noot 1 als "1ppendices D and E have been moved to the Privacy Framework website A at …": pdf-inspector zet bij een
