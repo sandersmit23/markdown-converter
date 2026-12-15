@@ -77,7 +77,8 @@ templates/index.html       één pagina, alleen markup
 static/app.css             designsysteem (Radix-tokens) + componenten
 static/app.js              front-end: één state + render-functies per gebied
 tests/                     karakteriseringstests (pinnen het gedrag vast)
-meetlat/                   vaste verzameling EU-documenten + meetscript voor de Formex-dekking
+meetlat/                   vaste verzameling EU-documenten + meetscript voor de Formex-dekking;
+                           pdf_vergelijk.py: de PDF-route van een git-ref tegen de werkboom, over een map PDF's
 ```
 
 **De HTTP-laag is dun.** Alleen `mdconv/api.py` importeert Flask. Domeincode gooit
