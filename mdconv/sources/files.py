@@ -131,13 +131,14 @@ def _convert_pdf(data: bytes) -> str | None:
     except ImportError:  # pragma: no cover — dependency ontbreekt
         return None
     try:
-        leesbaar = leesbare_pdf(data, "document")[0]
+        leesbaar, _, blijft = _lees_pdf(data, "document")
         result = pdf_inspector.process_pdf_bytes(leesbaar)
     except Exception:  # noqa: BLE001 — corrupte PDF: laat MarkItDown het proberen
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(result.pdf_type)
     markdown = _uit_de_boom(_zonder_tabellinks((result.markdown or "").strip()), leesbaar, "document")
+    markdown = _zonder_margerest({None: markdown}, blijft)[0][None]
     return markdown + "\n" if markdown else None
 
 
@@ -153,14 +154,25 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
     - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133);
     - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133);
     - `boomvolgorde`: lopende tekst die hij dwars door een kader las, en een kop in stukken (`pdf_boomvolgorde`, kb WP-134).
-      Deze drie komen als laatste en veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`).
+      Deze drie veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`);
+    - `margerest`: de margetekst van een pagina die haar in de PDF houdt, uit de Markdown (`pdf_marge.margerest`, kb WP-135).
+      Als allerlaatste (`_zonder_margerest`), want zonder de marge zou `boomvolgorde` op p. 9 van NISTIR 8062 een goede
+      lezing vervangen door die van een boom die daar zelf dwars door een kader loopt.
 
     Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
     Lui geladen, net als pdf-inspector."""
+    leesbaar, verslagen, blijft = _lees_pdf(data, route)
+    if blijft is not None:
+        verslagen["margerest"] = _margerest_verslag(leesbaar, route, blijft)
+    return leesbaar, verslagen
+
+
+def _lees_pdf(data: bytes, route: str) -> tuple[bytes, dict, object]:
+    """`leesbare_pdf` zonder de laatste stap, met de pagina's waar die nog voor nodig is (`pdf_marge.Blijft` of None)."""
     from . import (pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_figuurtekst, pdf_ligaturen, pdf_marge,
                    pdf_paginatabel)
 
-    verslagen = {}
+    verslagen, blijft = {}, None
     for naam, stap in (("ligaturen", pdf_ligaturen.met_ligaturen),
                        ("figuurtekst", pdf_figuurtekst.zonder_figuurtekst),
                        ("margetekst", pdf_marge.zonder_margetekst),
@@ -172,7 +184,31 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
         data = resultaat.data
         if resultaat.verslag is not None:
             verslagen[naam] = resultaat.verslag
-    return data, verslagen
+        if naam == "margetekst":
+            blijft = resultaat.blijft
+    return data, verslagen, blijft
+
+
+def _zonder_margerest(teksten: dict, blijft) -> tuple[dict, dict | None]:
+    """De teksten (per pagina, of onder None het hele document) zonder de margetekst van de pagina's in `blijft`, en het
+    verslag."""
+    if blijft is None:
+        return teksten, None
+    from . import pdf_marge
+
+    rest = pdf_marge.margerest(teksten, blijft)
+    return {**teksten, **rest.teksten}, rest.verslag
+
+
+def _margerest_verslag(leesbaar: bytes, route: str, blijft) -> dict | None:
+    """Het verslag hoort bij de Markdown ná alle andere stappen, dus die wordt hier nog eens gemaakt. Alleen voor een PDF met
+    een pagina die haar marge houdt: op 53 PDF's twee."""
+    from . import pdf_marge
+
+    md = pdf_marge._markdown(leesbaar, route)
+    delen = md if isinstance(md, dict) else {None: md}
+    return _zonder_margerest({nr: _uit_de_boom(_zonder_tabellinks((t or "").strip()), leesbaar, route, nr)
+                              for nr, t in delen.items()}, blijft)[1]
 
 
 def _zonder_tabellinks(markdown: str) -> str:
@@ -227,15 +263,16 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     if classification.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(classification.pdf_type)
     try:
-        leesbaar = leesbare_pdf(data, "paginas")[0]
+        leesbaar, _, blijft = _lees_pdf(data, "paginas")
         result = pdf_inspector.extract_pages_markdown_bytes(leesbaar)
     except Exception:  # noqa: BLE001
         return None
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste
     # paginavolgorde, dus de aanroeper mag gewoon "index + 1" als 1-gebaseerd
     # paginanummer gebruiken (zelfde telling als pdfimages -list).
-    pages = [_uit_de_boom(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
-             for nr, pm in enumerate(result.pages, 1)]
+    per_pagina = {nr: _uit_de_boom(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
+                  for nr, pm in enumerate(result.pages, 1)}
+    pages = list(_zonder_margerest(per_pagina, blijft)[0].values())
     return pages if any(pages) else None
 
 

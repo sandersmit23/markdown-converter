@@ -37,6 +37,12 @@ De margetekst gaat weg en komt niet terug als eigen regel: `process_pdf_bytes` l
 tekst zonder paginagrenzen, en per pagina lezen geeft andere kopniveaus. Wat er wegging,
 staat met tekst en aantal pagina's in het verslag, dat in de herkomst komt
 (`extra.margetekst`). De bewaarde bronbytes blijven het origineel.
+
+4. **De pagina's die hun marge houden** (kb WP-135, besluit V4-1; `margerest`). Op NISTIR 8062 waren dat er acht,
+   met "This publication is available free of charge from: http" midden in een zin. Daar blijft de PDF gelijk, dus
+   pdf-inspector leest niets anders; pas als alle andere stappen klaar zijn, gaan de stukken van de run uit de Markdown.
+   Alleen die stukken, en alleen als elk stuk op die pagina precies één keer staat. Anders blijft de pagina zoals zij is,
+   met de reden in `extra.margerest`.
 """
 
 from __future__ import annotations
@@ -72,6 +78,14 @@ class Resultaat:
     """
     data: bytes
     verslag: dict | None = None
+    blijft: "Blijft | None" = None
+
+
+@dataclass(frozen=True)
+class Blijft:
+    """De pagina's die hun marge in de PDF houden, voor `margerest`."""
+    stukken: dict[int, tuple[str, ...]]      # per pagina de stukken van haar margetekst
+    rechtop: dict[int, tuple[str, ...]]      # per pagina van de hele PDF haar rechtopstaande tekst
 
 
 class _NietTeBewerken(Exception):
@@ -542,7 +556,7 @@ def _bepaal(data: bytes, route: str) -> Resultaat:
         behouden.update(overgeslagen)
         actief = {nr: v for nr, v in actief.items() if nr not in overgeslagen}
         if nieuw is data:
-            return Resultaat(data, _verslag({}, behouden) if behouden else None)
+            return Resultaat(data, _verslag({}, behouden) if behouden else None, _blijft(per, kandidaten, behouden))
         try:
             na = _per_pagina(pdf_inspector.extract_text_with_positions_bytes(nieuw))
             if md_voor is None:
@@ -561,11 +575,11 @@ def _bepaal(data: bytes, route: str) -> Resultaat:
         for nr, reden in in_markdown.items():
             afwijkend.setdefault(nr, reden)
         if not afwijkend:
-            return Resultaat(nieuw, _verslag(weg, behouden))
+            return Resultaat(nieuw, _verslag(weg, behouden), _blijft(per, kandidaten, behouden))
         behouden.update(afwijkend)
         actief = {nr: v for nr, v in actief.items() if nr not in afwijkend}
         if not actief:
-            return Resultaat(data, _verslag({}, behouden))
+            return Resultaat(data, _verslag({}, behouden), _blijft(per, kandidaten, behouden))
     return Resultaat(data, {"niet_weggelaten": f"de controle bleef na {_RONDES} rondes afwijken"})
 
 
@@ -832,3 +846,224 @@ def zonder_margetekst(data: bytes, route: str = "document") -> Resultaat:
             _cache.pop(next(iter(_cache)))
         _cache[sleutel] = resultaat
     return resultaat
+
+
+# --------------------------------------------------------------------------
+# 5. De pagina's die hun marge houden: uit de Markdown
+# --------------------------------------------------------------------------
+
+# Korter dan dit (zonder witruimte) is een stuk geen herkenbare tekst: op p. 9 van NISTIR 8062 staat de "s" van
+# "https" als eigen run. Het hoort dan bij het volgende stuk van dezelfde regel.
+_MINSTE_STUK = 5
+# Zoveel woorden aan elke kant zeggen op welke pagina een stuk staat, gezocht in zoveel tekens Markdown.
+_BUURWOORDEN, _BUURTEKENS = 12, 2000
+_LINKDOEL = re.compile(r"\]\([^)\s]*\)")
+# Wat na het weghalen aan het begin van een regel een kop, lijst of tabel zou maken.
+_REGELSOORT = re.compile(r"(?:#{1,6}|[-+*•>]|\d{1,3}[.)])(?:\s|$)|\|")
+
+
+def _blijft(per: dict[int, list], kandidaten: dict[int, list], behouden: dict[int, str]) -> Blijft | None:
+    if not behouden:
+        return None
+    return Blijft({nr: _stukken(kandidaten[nr]) for nr in sorted(behouden)},
+                  {nr: tuple(it.text for it in its if it.width > 0) for nr, its in per.items()})
+
+
+def _stukken(items) -> tuple[str, ...]:
+    """De stukken waarin pdf-inspector de margetekst van een pagina knipte, en die hij los in de tekst kan zetten."""
+    regels: dict[int, list[str]] = {}
+    for it in items:
+        regels.setdefault(round(it.x), []).append(it.text)
+    uit = []
+    for runs in regels.values():
+        stukken = [""]
+        for run in runs:
+            if len(_kaal(stukken[-1])) >= _MINSTE_STUK:
+                stukken.append("")
+            stukken[-1] += run
+        if len(stukken) > 1 and len(_kaal(stukken[-1])) < _MINSTE_STUK:
+            stukken[-2:] = ["".join(stukken[-2:])]
+        uit += [s.strip() for s in stukken]
+    return tuple(uit)
+
+
+def _patroon(stuk: str) -> re.Pattern:
+    """Het stuk letterlijk; alleen de witruimte telt niet ("s ://doi.org/10.6028/": twee runs, dus een spatie)."""
+    return re.compile(r"\s*".join(map(re.escape, _kaal(stuk))))
+
+
+def _paginazoeker(markdown: str, blijft: Blijft):
+    """Op welke pagina's kan het stuk op [begin, eind) van deze Markdown staan, naar de woorden ernaast?
+
+    `process_pdf_bytes` geeft één tekst zonder paginagrenzen. Wijzen de woorden ervoor en erna elk een andere pagina aan,
+    dan staat het stuk op de grens en blijven het er twee (p. 10 en 29 van NISTIR 8062 beginnen met hun marge). Wijzen zij
+    niets aan, dan is het antwoord leeg."""
+    markdown = _zonder_marge_ernaast(markdown, blijft)
+    paren = {nr: _paren(" ".join(teksten).split()) for nr, teksten in blijft.rechtop.items()}
+
+    def beste(woorden: list[str]) -> set[int]:
+        buren = _paren(woorden)
+        scores = {nr: len(buren & p) for nr, p in paren.items()}
+        hoogste = max(scores.values(), default=0)
+        return {nr for nr, score in scores.items() if score == hoogste} if hoogste >= 2 else set()
+
+    def zoek(begin: int, eind: int) -> set[int]:
+        voor = beste(_tekst(markdown[max(0, begin - _BUURTEKENS):begin]).split(" ")[-_BUURWOORDEN:])
+        na = beste(_tekst(markdown[eind:eind + _BUURTEKENS]).split(" ")[:_BUURWOORDEN])
+        return voor & na or voor | na
+    return zoek
+
+
+def _zonder_marge_ernaast(markdown: str, blijft: Blijft) -> str:
+    """De Markdown met elk stuk margetekst als spaties, even lang: de marge zelf zegt niets over haar pagina, want zij
+    staat ook op de titelpagina's."""
+    for stuk in sorted({s for stukken in blijft.stukken.values() for s in stukken}, key=len, reverse=True):
+        markdown = _patroon(stuk).sub(lambda m: " " * len(m.group()) if _los(markdown, *m.span()) else m.group(), markdown)
+    return markdown
+
+
+def _zonder_stuk(markdown: str, begin: int, eind: int) -> tuple[int, int, str]:
+    """(begin, eind, wat ervoor in de plaats komt): het stuk met de witruimte eromheen, die één spatie, een regeleinde of een
+    witregel wordt. Een stuk dat woorden of opmaak aan elkaar zou plakken, is een weigering."""
+    while begin and markdown[begin - 1].isspace():
+        begin -= 1
+    while eind < len(markdown) and markdown[eind].isspace():
+        eind += 1
+    stuk = markdown[begin:eind]
+    links, rechts = stuk[:len(stuk) - len(stuk.lstrip())], stuk[len(stuk.rstrip()):]
+    if not begin or eind == len(markdown):
+        tussen = ""
+    elif not links and not rechts:
+        raise _NietTeBewerken("een stuk margetekst staat zonder spatie tussen twee tekens")
+    else:
+        regeleinden = max(links.count("\n"), rechts.count("\n"))
+        tussen = "\n" * min(regeleinden, 2) or " "
+    regel_ervoor = markdown[markdown.rfind("\n", 0, begin) + 1:begin]
+    if (not links and markdown[begin - 1:begin] in ("*", "_", ">")) or (not rechts and markdown[eind:eind + 1] in ("*", "_", "<")):
+        raise _NietTeBewerken("een stuk margetekst zit vast aan opmaak")
+    if "\n" not in links and begin and not _tekst(regel_ervoor) and ("\n" in rechts or eind == len(markdown)):
+        raise _NietTeBewerken("zonder de margetekst blijft er alleen een kop- of lijstteken over")
+    if "\n" not in rechts and ("\n" in tussen or not begin) and _REGELSOORT.match(markdown, eind):
+        raise _NietTeBewerken("zonder de margetekst begint de regel met een kop-, lijst- of tabelteken")
+    return begin, eind, tussen
+
+
+def _plaatsen(markdown: str, stuk: str, blijft: Blijft, paginas_bij) -> list[tuple[tuple[int, int], set[int]]]:
+    """Elke plaats in de Markdown waar dit stuk margetekst kan staan, met de pagina's waar die plaats op kan liggen.
+
+    Een stuk kan ook ín een woord van de lopende tekst staan: "s://doi.org/10.6028/" in een andere DOI, op p. 49 van NISTIR
+    8062. Zo'n plaats, aan twee kanten vast aan een ander teken, is geen margetekst (`_los`).
+
+    Bij meer dan één mogelijke pagina vallen eerst de pagina's af waar het stuk niet staat, en dan de pagina's die hun ene
+    plaats al hebben: een pagina heeft één margetekst."""
+    patroon, kaal = _patroon(stuk), _kaal(stuk)
+    doelen = [m.span() for m in _LINKDOEL.finditer(markdown)]
+    waar = [m.span() for m in patroon.finditer(markdown)
+            if _los(markdown, *m.span()) and not any(a < m.end() and m.start() < b for a, b in doelen)]
+    marge = {nr for nr, stukken in blijft.stukken.items() if kaal in map(_kaal, stukken)}
+    tekst = {nr for nr in blijft.rechtop if _los_in_tekst(stuk, blijft, nr)}
+    plaatsen = [(plek, paginas_bij(*plek) & (marge | tekst) or marge | tekst) for plek in waar]
+    while True:
+        klaar = {nr for nr in marge - tekst if sum(p == {nr} for _, p in plaatsen) == 1}
+        nieuw = [(plek, p if len(p) == 1 else p - klaar) for plek, p in plaatsen]
+        if nieuw == plaatsen:
+            return plaatsen
+        plaatsen = nieuw
+
+
+def _margestukken_op_pagina(markdown: str, nr: int, blijft: Blijft, plaatsen_van) -> list[tuple[int, int, str]]:
+    """De ingrepen voor één pagina: elk stuk precies één keer, of `_NietTeBewerken` met de reden."""
+    links = [m.span() for m in _LINK.finditer(markdown)]
+    ingrepen = []
+    if len(set(map(_kaal, blijft.stukken[nr]))) < len(blijft.stukken[nr]):
+        raise _NietTeBewerken("de marge heeft twee keer hetzelfde stuk")
+    for stuk in blijft.stukken[nr]:
+        # Dan is niet te zeggen welke van de twee de marge is.
+        if _los_in_tekst(stuk, blijft, nr):
+            raise _NietTeBewerken("een stuk margetekst staat ook in de lopende tekst van de pagina")
+        hier = [(plek, paginas) for plek, paginas in plaatsen_van(stuk) if nr in paginas]
+        if any(len(paginas) > 1 for _, paginas in hier):
+            raise _NietTeBewerken("een stuk margetekst is niet aan één pagina toe te wijzen")
+        if len(hier) != 1:
+            raise _NietTeBewerken(f"een stuk margetekst staat {len(hier)} keer op de pagina, niet één keer")
+        begin, eind = hier[0][0]
+        if any(a < eind and begin < b for a, b in links):
+            raise _NietTeBewerken("een stuk margetekst staat in een link")
+        ingrepen.append((begin, eind))
+    return _samen(markdown, ingrepen)
+
+
+def _los(tekst: str, begin: int, eind: int) -> bool:
+    """Staat dit stuk aan ten minste één kant los? Aan twee kanten vast is het een deel van een langer woord."""
+    return (begin == 0 or tekst[begin - 1].isspace() or tekst[begin - 1] in "*_>|["
+            or eind == len(tekst) or tekst[eind].isspace() or tekst[eind] in "*_<|]")
+
+
+def _los_in_tekst(stuk: str, blijft: Blijft, nr: int) -> bool:
+    """Staat dit stuk ook los in de rechtopstaande tekst van de pagina, zoals de hele zin op een titelpagina?"""
+    tekst = " ".join(blijft.rechtop.get(nr, ()))
+    return any(_los(tekst, *m.span()) for m in _patroon(stuk).finditer(tekst))
+
+
+def _samen(markdown: str, plaatsen: list[tuple[int, int]]) -> list[tuple[int, int, str]]:
+    """Stukken die met alleen witruimte ertussen naast elkaar staan, zijn één ingreep (p. 10: de hele zin als alinea)."""
+    reeksen: list[list[int]] = []
+    for begin, eind in sorted(plaatsen):
+        if reeksen and not markdown[reeksen[-1][1]:begin].strip():
+            reeksen[-1][1] = eind
+        else:
+            reeksen.append([begin, eind])
+    return [_zonder_stuk(markdown, *r) for r in reeksen]
+
+
+@dataclass(frozen=True)
+class Margerest:
+    verslag: dict | None = None
+    # Alleen wat veranderde: {pagina, of None voor het hele document: de Markdown zonder de margetekst}
+    teksten: dict = field(default_factory=dict)
+
+
+def margerest(teksten: dict, blijft: Blijft | None) -> Margerest:
+    """De margetekst van de pagina's in `blijft` uit de Markdown. `teksten` is de uitvoer ná alle andere stappen: per
+    pagina, of onder None één tekst voor het hele document."""
+    if blijft is None:
+        return Margerest()
+    heel = None in teksten
+    zoek = _paginazoeker(teksten[None], blijft) if heel else None
+    gevonden: dict[str, list] = {}
+    weg, behouden, ingrepen = {}, {}, {}
+    for nr, stukken in blijft.stukken.items():
+        sleutel = None if heel else nr
+        markdown = teksten.get(sleutel, "")
+        alleen = Blijft({nr: stukken}, {nr: blijft.rechtop.get(nr, ())})
+
+        def plaatsen_van(stuk):
+            if not heel:
+                return _plaatsen(markdown, stuk, alleen, lambda *_: {nr})
+            if stuk not in gevonden:
+                gevonden[stuk] = _plaatsen(markdown, stuk, blijft, zoek)
+            return gevonden[stuk]
+
+        try:
+            eigen = _margestukken_op_pagina(markdown, nr, blijft, plaatsen_van)
+            if any(a < e and b < z for a, z, _ in eigen for b, e, _ in ingrepen.get(sleutel, ())):
+                raise _NietTeBewerken("de margetekst van twee pagina's staat tegen elkaar aan")
+        except _NietTeBewerken as fout:
+            behouden[nr] = str(fout)
+            continue
+        weg[nr] = _WITRUIMTE.sub(" ", " | ".join(stukken))
+        ingrepen.setdefault(sleutel, []).extend(eigen)
+    nieuw = {}
+    for sleutel, lijst in ingrepen.items():
+        tekst = teksten[sleutel]
+        for begin, eind, tussen in sorted(lijst, reverse=True):
+            tekst = tekst[:begin] + tussen + tekst[eind:]
+        nieuw[sleutel] = tekst
+    per_tekst: dict[str, list[int]] = {}
+    for nr, tekst in weg.items():
+        per_tekst.setdefault(tekst, []).append(nr)
+    verslag: dict = {"weggelaten": [{"stukken": t, "paginas": nrs} for t, nrs in per_tekst.items()]}
+    if behouden:
+        verslag["behouden"] = [{"reden": r, "paginas": [nr for nr, x in behouden.items() if x == r]}
+                               for r in dict.fromkeys(behouden.values())]
+    return Margerest(verslag, nieuw)

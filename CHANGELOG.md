@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: margetekst op de pagina's die haar in de PDF houden (kb WP-135)
+
+`pdf_marge` haalt gedraaide margetekst alleen uit de PDF als pdf-inspector de rest daarna hetzelfde leest. Op acht pagina's van NISTIR
+8062 lukte dat niet, en daar stond "This publication is available free of charge from: http" nog midden in een zin.
+
+- **`pdf_marge.margerest`** (nieuw): haalt op zulke pagina's de stukken van de gevonden run uit de Markdown, als allerlaatste stap. De PDF
+  van die pagina's blijft gelijk, dus er verandert geen ander teken. Elk stuk moet op de pagina precies één keer staan, anders blijft zij
+  zoals zij is, met de reden in `extra.margerest`. In de tekst van een heel document volgt de pagina uit de woorden ernaast.
+- `files._lees_pdf()` en `files._zonder_margerest()` (nieuw): de stap komt ná `pdf_boomvolgorde`. Zonder de marge zou die op p. 9 van 8062
+  tekst en kader door elkaar zetten.
+- Over de 53 PDF's van de kennisbank: in 8062 verdwijnt op alle acht pagina's alleen de margetekst, in beide routes. SP 800-53 Rev. 5 krijgt
+  een verslag; haar tekst als geheel blijft byte-gelijk, en per pagina gelezen verandert alleen p. 422. De andere 51 zijn byte-gelijk.
+- Tests: 950 (20 nieuw in `tests/test_pdf_marge.py`). Fixture: vijf pagina's van NISTIR 8062, met hun boom.
+
 ## 15 december 2026 — PDF: tekst naast een kader, in de volgorde van de structuurboom (kb WP-134)
 
 In NIST SP 800-226 loopt de tekst om 25 kaders "Privacy Hazard" heen. pdf-inspector las zo'n pagina van links naar rechts, dus

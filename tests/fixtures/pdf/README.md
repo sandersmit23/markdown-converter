@@ -80,3 +80,11 @@
   hetzelfde eigen script als `nist-cswp-40-uittreksel.pdf`, uit de PDF zoals `files.leesbare_pdf` haar aan pdf-inspector geeft (dus zonder
   de tekst in de figuren). Nagemeten dat de Markdown van alle vijf de pagina's gelijk is aan die van het origineel. Een werk van de
   Amerikaanse federale overheid, en niet in `holdout/set.txt`.
+
+- `nist-ir-8062-marge.pdf` (kb WP-135, 15 december 2026): de pagina's 1, 8, 9, 10 en 31 van NISTIR 8062 (*An Introduction to Privacy
+  Engineering and Risk Management in Federal Systems*, januari 2017), `https://nvlpubs.nist.gov/nistpubs/ir/2017/NIST.IR.8062.pdf` (sha256 van
+  het geheel `bc07d208aaab554a106da95686ff347c9759ae1c502ae77d98a1fa2cf3ef4391`). Pagina 1 is de titelpagina, waar de zin van de marge
+  inhoud is; op pagina 2 gaat de marge uit de PDF, op 3, 4 en 5 pas uit de Markdown (`pdf_marge.margerest`). Pagina 3 heeft een kader
+  waar de boom van de maker zelf dwars doorheen loopt, en pagina 4 begint met haar marge. Geknipt met hetzelfde eigen script als
+  `nist-cswp-40-uittreksel.pdf`; nagemeten dat tekst en plaats van de items van `pdf_inspector.extract_text_with_positions_bytes` op alle vijf
+  de pagina's gelijk zijn aan die van het origineel. Een werk van de Amerikaanse federale overheid, en niet in `holdout/set.txt`.

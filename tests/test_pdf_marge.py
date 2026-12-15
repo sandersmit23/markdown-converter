@@ -9,6 +9,7 @@ lopende tekst gelijk blijft, en dat een gedraaide kolomkop in een tabel inhoud b
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import io
 import json
@@ -247,3 +248,143 @@ def test_weggehaalde_marge_mag_in_stukken_uit_de_tekst_gaan():
     assert pdf_marge._stuk_alleen_marge("https://doi.org/10.6028/NIST.SP.800or", "or", runs)
     assert not pdf_marge._stuk_alleen_marge("https://doi.org/10.6028/NIST.SP.800or", "", runs)
     assert not pdf_marge._stuk_alleen_marge("paragraph):", "paragraph) :", runs)
+
+
+# ---------------------------------------------------------------------------
+# De pagina's die hun marge in de PDF houden: uit de Markdown (kb WP-135, besluit V4-1)
+# ---------------------------------------------------------------------------
+
+# P. 1, 8, 9, 10 en 31 van NISTIR 8062. De eerste is de titelpagina, waar dezelfde zin inhoud is.
+NISTIR = UITTREKSEL.with_name("nist-ir-8062-marge.pdf")
+STUKKEN = ("This publication is available free of charge from: http", "s://doi.org/10.6028/", "NIST.IR.8062")
+
+
+def _kaal(tekst: str) -> str:
+    return "".join(tekst.split())
+
+
+RUN = _kaal("".join(STUKKEN))
+
+
+def _zonder_laatste_stap(monkeypatch, omzetter, data):
+    with monkeypatch.context() as m:
+        m.setattr(files, "_zonder_margerest", lambda teksten, blijft: (teksten, None))
+        return omzetter(data)
+
+
+def test_nistir_per_pagina_gaat_alleen_de_margetekst_weg(monkeypatch):
+    data = NISTIR.read_bytes()
+    voor, na = _zonder_laatste_stap(monkeypatch, files.convert_pdf_pages, data), files.convert_pdf_pages(data)
+    assert [nr for nr, (a, b) in enumerate(zip(voor, na), 1) if a != b] == [3, 4, 5]
+    for a, b in zip(voor[2:], na[2:]):
+        a, b = _kaal(a), _kaal(b)
+        anders = [op for op in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op[0] != "equal"]
+        assert {op[0] for op in anders} == {"delete"}
+        assert "".join(a[i1:i2] for _, i1, i2, _, _ in anders) == RUN
+    assert na[0] == voor[0] and na[0].count(ZIN) == 1
+
+
+def test_nistir_heel_document_de_titelpagina_houdt_haar_zin(monkeypatch):
+    data = NISTIR.read_bytes()
+    voor, na = _zonder_laatste_stap(monkeypatch, files._convert_pdf, data), files._convert_pdf(data)
+    assert (voor.count(ZIN), na.count(ZIN)) == (4, 1)
+    assert len(_kaal(voor)) - len(_kaal(na)) == 3 * len(RUN)
+    titel = na.index("1 Introduction")
+    assert na.index(ZIN) < titel and na[:titel] == voor[:titel]
+    assert "approaches and guidance for translating widely recognized" in na
+    assert "is the foundation for the interpretative analysis" in na
+    # P. 4 begint met haar marge, dus de buren van dat stuk wijzen ook p. 3 aan; die heeft de hare al.
+    assert "\n\nFor example, as part of its work with Smart Grid" in na
+
+
+def test_nistir_de_marge_gaat_pas_na_de_boomvolgorde_weg():
+    """Zonder de marge vervalt de weigering op p. 9, en leest de boom daar dwars door het kader (verslag WP-135)."""
+    data = NISTIR.read_bytes()
+    na = files._convert_pdf(data)
+    assert "building trustworthy systems demands the development of consistent approaches" in na
+    stukken = files.leesbare_pdf(data, "document")[1]["boomvolgorde"]["stukken"]
+    assert [s.get("niet_vervangen") for s in stukken if s["pagina"] == 3] == ["een woord op deze plaats staat niet in de boom"]
+
+
+@pytest.mark.parametrize("route", pdf_marge.ROUTES)
+def test_nistir_verslag(route):
+    verslag = files.leesbare_pdf(NISTIR.read_bytes(), route)[1]
+    assert verslag["margetekst"]["behouden"] == [{"reden": ANDERS_IN_MARKDOWN, "paginas": [3, 4, 5]}]
+    assert verslag["margerest"] == {"weggelaten": [{"stukken": " | ".join(STUKKEN), "paginas": [3, 4, 5]}]}
+
+
+@pytest.mark.parametrize("data", [_pdf(_lopende_tekst()), _twee_keer(_lopende_tekst() + b"\n" + LINKS)])
+def test_zonder_pagina_die_haar_marge_houdt_is_er_geen_laatste_stap(data):
+    for route in pdf_marge.ROUTES:
+        assert "margerest" not in files.leesbare_pdf(data, route)[1]
+
+
+MARGE = ("Gratis te krijgen via", "doi.org/10.1/X")
+
+
+def _rest(markdown, rechtop, *paginas):
+    """`margerest` op één tekst voor het hele document; `rechtop` is de tekst per pagina."""
+    blijft = pdf_marge.Blijft({nr: MARGE for nr in paginas}, {nr: (t,) for nr, t in rechtop.items()})
+    rest = pdf_marge.margerest({None: markdown}, blijft)
+    return rest.teksten.get(None, markdown), rest.verslag
+
+
+EEN = ("De eerste pagina gaat over de bewaartermijn van gegevens in het archief van de gemeente, die elk jaar opnieuw "
+       "bepaalt wat zij nog nodig heeft en wat vernietigd kan worden")
+TWEE = ("Op tweede bladzijden staat meestal welke rechten iemand heeft tegenover zo'n bestuur, hoe lang een verzoek mag "
+        "duren, waar bezwaar mogelijk is en wie daarna beslist")
+
+
+@pytest.mark.parametrize("md, over", [
+    ("De eerste pagina Gratis te krijgen via gaat over de doi.org/10.1/X bewaartermijn", "De eerste pagina gaat over de bewaartermijn"),
+    ("De eerste pagina gaat\n\nGratis te krijgen via\n\nover de doi.org/10.1/Xbewaartermijn", "De eerste pagina gaat\n\nover de bewaartermijn"),
+    ("Gratis te krijgen via doi.org/10.1/X\n\nDe eerste pagina gaat", "De eerste pagina gaat"),
+    ("De eerste\nGratis te krijgen via **pagina** gaat\n\ndoi.org/10.1/X", "De eerste\n**pagina** gaat"),
+])
+def test_wat_er_overblijft(md, over):
+    assert _rest(md, {1: EEN}, 1)[0] == over
+
+
+@pytest.mark.parametrize("md, reden", [
+    ("De eerste pagina Gratis te krijgen via gaat over", "0 keer op de pagina"),
+    ("De eerste Gratis te krijgen via pagina Gratis te krijgen via gaat over doi.org/10.1/X de", "2 keer op de pagina"),
+    ("De eerste pagina Gratis te krijgen via gaat over [doi.org/10.1/X](https://doi.org/10.1/X) de", "in een link"),
+    ("De eerste pagina **Gratis te krijgen via gaat** over doi.org/10.1/X de", "vast aan opmaak"),
+    ("De eerste pagina gaat\n\n## Gratis te krijgen via\n\nover doi.org/10.1/X de", "alleen een kop- of lijstteken"),
+    ("De eerste pagina gaat\n\nGratis te krijgen via 1. over doi.org/10.1/X de", "begint de regel met"),
+])
+def test_bij_twijfel_blijft_de_pagina_zoals_zij_is(md, reden):
+    nieuw, verslag = _rest(md, {1: EEN}, 1)
+    assert nieuw == md and verslag["weggelaten"] == []
+    assert reden in verslag["behouden"][0]["reden"] and verslag["behouden"][0]["paginas"] == [1]
+
+
+def test_een_stuk_in_een_langer_woord_is_geen_marge():
+    """"s://doi.org/10.6028/" staat op p. 49 van NISTIR 8062 ook in de DOI van een ander rapport."""
+    md = "De eerste pagina Gratis te krijgen via gaat over (doi.org/10.1/X7) de doi.org/10.1/X bewaartermijn"
+    assert _rest(md, {1: EEN + " (doi.org/10.1/X7)"}, 1)[0] == "De eerste pagina gaat over (doi.org/10.1/X7) de bewaartermijn"
+
+
+def test_dezelfde_zin_als_inhoud():
+    """Op een andere pagina blijft hij staan; op dezelfde pagina is niet te zeggen welke van de twee de marge is."""
+    zin = " Gratis te krijgen via doi.org/10.1/X"
+    marge = TWEE.replace("hoe lang", "Gratis te krijgen via hoe lang").replace("mogelijk", "mogelijk doi.org/10.1/X")
+    md = f"{EEN}{zin}\n\n{marge}"
+    nieuw, verslag = _rest(md, {1: EEN + zin, 2: TWEE}, 2)
+    assert nieuw == f"{EEN}{zin}\n\n{TWEE}"
+    assert "behouden" not in verslag
+    nieuw, verslag = _rest(md, {1: EEN, 2: TWEE + zin}, 2)
+    assert nieuw == md and "ook in de lopende tekst" in verslag["behouden"][0]["reden"]
+
+
+def test_op_de_grens_van_twee_paginas():
+    grens = " ".join(MARGE)
+    # Alleen p. 2 houdt haar marge: dan is het stuk op de grens van haar.
+    assert _rest(f"{EEN}\n\n{grens}\n\n{TWEE}", {1: EEN, 2: TWEE}, 2)[0] == f"{EEN}\n\n{TWEE}"
+    # Beide houden haar, en er staat er maar één: van welke pagina is niet te zeggen.
+    nieuw, verslag = _rest(f"{EEN}\n\n{grens}\n\n{TWEE}", {1: EEN, 2: TWEE}, 1, 2)
+    assert grens in nieuw
+    assert verslag["behouden"] == [{"reden": "een stuk margetekst is niet aan één pagina toe te wijzen", "paginas": [1, 2]}]
+    # P. 1 heeft de hare midden in de tekst, dus die op de grens is van p. 2.
+    midden = EEN.replace("gegevens", f"gegevens {grens}")
+    assert _rest(f"{midden}\n\n{grens}\n\n{TWEE}", {1: EEN, 2: TWEE}, 1, 2)[0] == f"{EEN}\n\n{TWEE}"

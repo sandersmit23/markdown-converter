@@ -51,7 +51,7 @@ mdconv/
     files.py               PDF via pdf-inspector (een PDF zonder tekstlaag is een weigering, geen terugval), rest via MarkItDown (beide lui geladen); `pdf_kwaliteit()` meet de omzetting
     pdf_ligaturen.py       een ligatuur die de tekstcodering tot haar eerste letter afkapt ("identifcation"), voluit uit de glyphnaam
     pdf_figuurtekst.py     onzichtbare tekst en labels in een geplakte figuur (Form XObject) uit een PDF halen vóór pdf-inspector
-    pdf_marge.py           gedraaide margetekst (NIST) uit een PDF halen vóór pdf-inspector, bytegetrouw en door pdf-inspector nagecontroleerd
+    pdf_marge.py           gedraaide margetekst (NIST) uit een PDF halen vóór pdf-inspector, bytegetrouw en door pdf-inspector nagecontroleerd; op een pagina waar dat niet kan als allerlaatste uit de Markdown
     pdf_paginatabel.py     een pagina die pdf-inspector van kop tot voet als één tabel leest (Figure 1, NIST), zonder haar lijnen herlezen, nagecontroleerd
     pdf_boom.py            de structuurboom van een PDF lezen (`StructTreeRoot`): elementen, pagina's, tekst per `MCID`; weet niets van een bepaald document
     pdf_boomtabel.py       een tabel die pdf-inspector aantoonbaar door elkaar las, uit die boom; alleen bij dezelfde woorden in dezelfde aantallen

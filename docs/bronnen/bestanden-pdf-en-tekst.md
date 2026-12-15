@@ -43,6 +43,14 @@ architectuur en verwijst hiernaartoe.
     hele-documentroute. De bewaarde bronbytes blijven het origineel; wat er wegging en welke pagina's
     hun marge hielden, staat in het zijbestand onder `extra.margetekst`. Zonder gedraaide tekst buiten de
     tekstbreedte verandert er niets: één extra aanroep van `extract_text_with_positions_bytes`.
+  - **Een pagina die haar marge in de PDF houdt, verliest haar pas in de Markdown** (`pdf_marge.margerest`, kb WP-135, 15 december
+    2026). Als allerlaatste stap, ná `pdf_boomvolgorde`, gaan de stukken van de gevonden run eruit; pdf-inspector leest dus niets anders,
+    en er verandert geen ander teken. Een stuk is wat pdf-inspector als één run gaf ("…from: http", "s://doi.org/10.6028/",
+    "NIST.IR.8062"). Elk stuk moet op de pagina precies één keer los staan. In een link, vast aan opmaak, tussen twee tekens zonder
+    spatie, of ook los in de lopende tekst: dan blijft de pagina zoals zij is, met de reden in `extra.margerest`. In de tekst van een
+    heel document volgt de pagina uit de woorden ernaast; wijzen die twee pagina's aan, dan telt welke haar marge nog mist, en anders
+    blijft zij staan. In NISTIR 8062 lukt dat op alle acht de pagina's, en houden de titelpagina's hun zin. In SP 800-53 Rev. 5 op geen
+    van de 35 in de hele-documentroute, want daar maakte pdf-inspector van de DOI een link.
 - **Een pagina die pdf-inspector van lopende kop tot voet als één tabel leest, wordt zonder haar
   getekende lijnen gelezen** (`mdconv/sources/pdf_paginatabel.py`, kb WP-129, 14 december 2026).
   pdf-inspector leidt tabellen af uit lijnen en vlakken; op 800-53r5 p. 36 (§2.2 met Figure 1) las hij
