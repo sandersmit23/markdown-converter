@@ -144,17 +144,19 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
     """De PDF zoals pdf-inspector hem moet lezen, en per ingreep het verslag voor het zijbestand:
 
     - `ligaturen`: een ligatuur die de tekstcodering tot haar eerste letter afkapte, voluit
-      (`pdf_ligaturen`, kb WP-131). Eerst, want de twee hierna vergelijken tekst;
+      (`pdf_ligaturen`, kb WP-131). Eerst, want de drie hierna vergelijken tekst;
+    - `figuurtekst`: onzichtbare tekst en labels in een geplakte figuur eruit (`pdf_figuurtekst`, kb WP-132);
     - `margetekst`: gedraaide margetekst eruit als dat bewezen veilig kan (`pdf_marge`, kb WP-128);
     - `paginatabel`: een pagina die hij van lopende kop tot voet als één tabel las, zonder haar
       getekende lijnen (`pdf_paginatabel`, kb WP-129).
 
     Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
     Lui geladen, net als pdf-inspector."""
-    from . import pdf_ligaturen, pdf_marge, pdf_paginatabel
+    from . import pdf_figuurtekst, pdf_ligaturen, pdf_marge, pdf_paginatabel
 
     verslagen = {}
     for naam, stap in (("ligaturen", pdf_ligaturen.met_ligaturen),
+                       ("figuurtekst", pdf_figuurtekst.zonder_figuurtekst),
                        ("margetekst", pdf_marge.zonder_margetekst),
                        ("paginatabel", pdf_paginatabel.zonder_paginatabel)):
         resultaat = stap(data, route)

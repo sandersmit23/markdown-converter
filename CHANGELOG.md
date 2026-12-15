@@ -3,6 +3,22 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: tekst in een geplakte figuur (kb WP-132)
+
+pdf-inspector leest de tekst in een Form XObject als tekst van de pagina, ook als zij buiten de uitsnede valt. In NIST SP
+800-188 stond daardoor onzichtbare tekst van een ouder concept midden in de zinnen van §3.3, en in SP 800-226 stonden de
+labels van de piramide en van de grafieken in de alinea's.
+
+- **`mdconv/sources/pdf_figuurtekst.py`** (nieuw): haalt de tekstoperatoren uit een object dat bij elk gebruik geheel buiten
+  de uitsnede ligt (en dat pdfium zonder die tekst gelijk tekent), of dat bij elk gebruik in de structuurboom `Figure` is.
+  Zonder boom, of buiten `Figure`, blijft zichtbare tekst staan. Controle door pdf-inspector op tekens, woorden en letters van
+  de pagina; bij elk onverklaard verschil het origineel. Op 800-188 3928 tekens in 4 objecten, op 800-226 4811 in 26.
+- Nieuw in het zijbestand: `extra.figuurtekst`, met figuurtekst letterlijk en onder `volgorde_anders` de pagina's die
+  pdf-inspector daarna in een andere volgorde leest (800-226: p. 39, 48 en 71). Die volgorde is niet gerepareerd.
+- `files.leesbare_pdf()`: een stap na de ligaturen en vóór de margetekst.
+- Over de 53 verschillende PDF's van de kennisbank, beide routes: 51 byte-gelijk, ook het zijbestandverslag.
+- Tests: 840 (35 in `tests/test_pdf_figuurtekst.py`, nieuw). Fixtures: vier pagina's van 800-188 en één van 800-226.
+
 ## 15 december 2026 — PDF: afgekapte ligaturen voluit (kb WP-131)
 
 In NIST SP 800-188 geeft de tekstcodering (`ToUnicode`) van de PDF voor elke ligatuur alleen de eerste letter:

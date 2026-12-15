@@ -44,3 +44,18 @@
 
   De tekstcodering geeft voor een ligatuur alleen de eerste letter ("identifcation", `pdf_ligaturen`). Pagina 1 heeft een
   `ff`, pagina 2 een `fl` en het woord "definitions", en pagina 3 datzelfde woord afgebroken aan het regeleinde.
+
+- `nist-sp-800-188-figuren.pdf` (kb WP-132, 15 december 2026): de pagina's 42 tot en met 45 van dezelfde SP 800-188 (§3.3). Op
+  pagina 1, 3 en 4 staan vier figuren als Form XObject, met daarin, buiten de uitsnede, de tekst van een ouder concept
+  (`pdf_figuurtekst`). Pagina 2 heeft geen figuur; daar breekt "sci-entific" af, wat pdf-inspector alleen samenvoegt als het
+  hele woord elders staat.
+
+- `nist-sp-800-226-uittreksel.pdf` (kb WP-132, 15 december 2026): pagina 19 van NIST SP 800-226 (*Guidelines for Evaluating
+  Differential Privacy Guarantees*, maart 2025), `https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-226.pdf`
+  (sha256 van het geheel
+  `36568d5056587186bcaffc7cd47a81a0b6634fc227e70bbba5787de3744e193f`). De piramide staat rechts in de alinea, en haar labels kwamen in de zinnen.
+
+  Deze twee zijn niet met pdfium geknipt, want `import_pages` laat de structuurboom vallen en die is hier het bewijs. Een eigen
+  script schreef de objecten van de pagina's over (stromen byte voor byte) met hun tak van de boom; nagemeten dat tekst en plaats van de
+  items van `pdf_inspector.extract_text_with_positions_bytes` gelijk zijn aan die van het origineel. Ook werken van de
+  Amerikaanse federale overheid, en niet in `holdout/set.txt`.

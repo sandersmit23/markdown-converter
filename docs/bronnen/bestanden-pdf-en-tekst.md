@@ -57,6 +57,22 @@ architectuur en verwijst hiernaartoe.
   Anders dan bij de onvertaalde glyphs hierboven staat er geen `�`: de tekstcodering geeft voor `fi` gewoon `f`, en
   "identifcation" ziet er heel uit. De glyphnaam in het lettertype is het bewijs; zonder zo'n naam, of als naam en
   codering elkaar tegenspreken, verandert er niets. Wat hersteld werd, staat in het zijbestand onder `extra.ligaturen`.
+- **Tekst in een geplakte figuur gaat eruit vóór pdf-inspector hem leest** (`mdconv/sources/pdf_figuurtekst.py`,
+  kb WP-132, 15 december 2026). Een figuur is in een PDF vaak een Form XObject, en pdf-inspector leest de tekst daarin als
+  tekst van de pagina. Twee soorten gaan weg:
+  - *onzichtbaar*: elk teken ligt bij elk gebruik buiten de uitsnede (`BBox` en knippaden), en pdfium tekent de pagina
+    zonder de tekst tot op het beeldpunt gelijk. In SP 800-188 stond zo een pagina van een ouder concept in §3.3 ("by31thean");
+  - *figuur*: elk gebruik staat in de structuurboom als `Figure`. In SP 800-226 stonden de labels van de piramide in de zinnen.
+
+  Zonder boom, of buiten `Figure`, blijft zichtbare tekst staan: sommige makers zetten hun hele pagina in een object.
+  Alleen de tekstoperatoren gaan uit de stroom van het object (incrementele update, met het woordenboek van het object).
+  Daarna controleert pdf-inspector: elk verdwenen woord komt uit een figuur, en er komt alleen een lopende kop bij die eerst als
+  herhaling wegviel, of een woord dat aan een figuurwoord vastzat ("includesSide" → "includes"). Het paginacijfer dat de figuurtekst
+  in een zin trok, mag weg. Elk ander verschil geeft het origineel, met de reden.
+  In het zijbestand (`extra.figuurtekst`) staat figuurtekst letterlijk en onzichtbare tekst met aantal en eerste woorden.
+  **`volgorde_anders` vraagt lezen**: op die pagina's koos pdf-inspector zonder de labels een andere leesvolgorde. In 800-226 ziet
+  hij op p. 48 en 71 dan twee kolommen naast een kader, en leest hij de alinea's door elkaar. Dat houdt de ingreep niet tegen.
+  pdfium (`pypdfium2`) komt mee met `markitdown[pdf]`; ontbreekt het, dan blijft onzichtbare tekst staan, met de reden.
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met
