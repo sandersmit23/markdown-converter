@@ -55,6 +55,7 @@ mdconv/
     pdf_paginatabel.py     een pagina die pdf-inspector van kop tot voet als één tabel leest (Figure 1, NIST), zonder haar lijnen herlezen, nagecontroleerd
     pdf_boom.py            de structuurboom van een PDF lezen (`StructTreeRoot`): elementen, pagina's, tekst per `MCID`; weet niets van een bepaald document
     pdf_boomtabel.py       een tabel die pdf-inspector aantoonbaar door elkaar las, uit die boom; alleen bij dezelfde woorden in dezelfde aantallen
+    pdf_boomnoot.py        de beginletters van een voetnoot die pdf-inspector naar het eind van de eerste regel zette, terug; alleen als de noot verder teken voor teken die uit de boom is
     pdf_tabellinks.py      een URL in een tabelcel als kale tekst, niet als link die de celscheiding opslokt
     docx.py                Word-bestand → raw-vorm; generieke lezer met een `Kaart` per uitgever (HUDOC = `hudoc_docx.py`), koppen uit `outlineLvl`/`Heading N`, noten native, weigert wat het niet kent
     html_document.py       HTML-pagina → raw-vorm; container `<main>` → `<article>` → `[role=main]` en weigert als dat niet eenduidig is; bewaart alleen de gekozen inhoud als bron

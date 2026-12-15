@@ -67,3 +67,8 @@
   midden in de zin af, en pagina 6 herhaalt de kopregel binnen de boom. Ook een eigen script, dat de boom van boven naar beneden
   bewaart (met de lege cellen); nagemeten dat de items van `pdf_inspector.extract_text_with_positions_bytes` op alle zes pagina's
   gelijk zijn aan die van het origineel. Een werk van de Amerikaanse federale overheid, en niet in `holdout/set.txt`.
+
+- `nist-cswp-40-noten.pdf` (kb WP-133 deel B, 15 december 2026): de pagina's 6 en 13 van dezelfde NIST CSWP 40, geknipt met hetzelfde
+  eigen script. Op pagina 1 staat noot 1 en op pagina 2 noot 10 tot en met 12, waarvan pdf-inspector de eerste letter achter de
+  eerste regel zet (`pdf_boomnoot`). Nagemeten dat de Markdown van beide pagina's gelijk is aan die van het origineel; de
+  linkannotaties zijn niet overgenomen.

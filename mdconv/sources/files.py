@@ -137,7 +137,7 @@ def _convert_pdf(data: bytes) -> str | None:
         return None
     if result.pdf_type in _NO_TEXT_LAYER:
         raise _geen_tekstlaag(result.pdf_type)
-    markdown = _met_boomtabellen(_zonder_tabellinks((result.markdown or "").strip()), leesbaar, "document")
+    markdown = _uit_de_boom(_zonder_tabellinks((result.markdown or "").strip()), leesbaar, "document")
     return markdown + "\n" if markdown else None
 
 
@@ -150,19 +150,21 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
     - `margetekst`: gedraaide margetekst eruit als dat bewezen veilig kan (`pdf_marge`, kb WP-128);
     - `paginatabel`: een pagina die hij van lopende kop tot voet als één tabel las, zonder haar
       getekende lijnen (`pdf_paginatabel`, kb WP-129);
-    - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133). Als
-      laatste, en zonder de bytes te veranderen: die ingreep gebeurt in de Markdown (`_met_boomtabellen`).
+    - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133);
+    - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133). Deze twee komen als
+      laatste en veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_uit_de_boom`).
 
     Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
     Lui geladen, net als pdf-inspector."""
-    from . import pdf_boomtabel, pdf_figuurtekst, pdf_ligaturen, pdf_marge, pdf_paginatabel
+    from . import pdf_boomnoot, pdf_boomtabel, pdf_figuurtekst, pdf_ligaturen, pdf_marge, pdf_paginatabel
 
     verslagen = {}
     for naam, stap in (("ligaturen", pdf_ligaturen.met_ligaturen),
                        ("figuurtekst", pdf_figuurtekst.zonder_figuurtekst),
                        ("margetekst", pdf_marge.zonder_margetekst),
                        ("paginatabel", pdf_paginatabel.zonder_paginatabel),
-                       ("boomtabel", pdf_boomtabel.boomtabellen)):
+                       ("boomtabel", pdf_boomtabel.boomtabellen),
+                       ("boomnoot", pdf_boomnoot.boomnoten)):
         resultaat = stap(data, route)
         data = resultaat.data
         if resultaat.verslag is not None:
@@ -178,12 +180,14 @@ def _zonder_tabellinks(markdown: str) -> str:
     return pdf_tabellinks.zonder_tabellinks(markdown)[0]
 
 
-def _met_boomtabellen(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
-    """Een tabel die pdf-inspector door elkaar las, zoals de structuurboom van de PDF haar geeft
-    (`pdf_boomtabel`, kb WP-133). `leesbaar` zijn de bytes die pdf-inspector las."""
-    from . import pdf_boomtabel
+def _uit_de_boom(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
+    """Een tabel die pdf-inspector door elkaar las en een noot waarvan hij de beginletters verplaatste, hersteld met de
+    structuurboom van de PDF (`pdf_boomtabel` en `pdf_boomnoot`, kb WP-133). `leesbaar` zijn de bytes die
+    pdf-inspector las."""
+    from . import pdf_boomnoot, pdf_boomtabel
 
-    return pdf_boomtabel.met_boomtabellen(markdown, leesbaar, route, pagina)
+    markdown = pdf_boomtabel.met_boomtabellen(markdown, leesbaar, route, pagina)
+    return pdf_boomnoot.met_boomnoten(markdown, leesbaar, route, pagina)
 
 
 def _geen_tekstlaag(pdf_type: str) -> ConversionError:
@@ -226,7 +230,7 @@ def convert_pdf_pages(data: bytes) -> list[str] | None:
     # `.page` is 0-gebaseerd en oplopend; de lijstvolgorde is al de juiste
     # paginavolgorde, dus de aanroeper mag gewoon "index + 1" als 1-gebaseerd
     # paginanummer gebruiken (zelfde telling als pdfimages -list).
-    pages = [_met_boomtabellen(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
+    pages = [_uit_de_boom(_zonder_tabellinks((pm.markdown or "").strip()), leesbaar, "paginas", nr)
              for nr, pm in enumerate(result.pages, 1)]
     return pages if any(pages) else None
 

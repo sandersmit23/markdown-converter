@@ -91,6 +91,12 @@ architectuur en verwijst hiernaartoe.
   per tabel de pagina's, de rijen, de tegenspraak, en bij een weigering `niet_vervangen` met de reden. Van de 35 PDF's met een boom
   (185 `Table`-elementen) raakt dit alleen CSWP 40: Table 1 als tabel en de Core per regel.
   **De boom is geen betere pdf-inspector**: 98 van die 185 hebben geen kopregel met rijen eronder, en in andere PDF's mist hij tekst.
+- **De beginletters van een voetnoot gaan terug naar hun plaats** (`mdconv/sources/pdf_boomnoot.py`, kb WP-133 deel B,
+  15 december 2026). Staat het nootcijfer in superscript, dan zet pdf-inspector de eerste letter van de noot soms achter haar eerste
+  regel: "1ppendices D and E have been moved to the Privacy Framework website A at …". De structuurboom heeft de noot heel (`Note`).
+  De tekst komt niet uit de boom: alleen die letters (hooguit drie) verhuizen, als de noot daarna zonder witruimte en opmaak teken voor
+  teken gelijk is aan die in de boom en er maar één plaats is waar dat past. In het zijbestand (`extra.boomnoot`) staan pagina,
+  noot en letters. Van de 53 PDF's van de kennisbank raakt dit alleen CSWP 40: noot 1, 4–7 en 10–13.
 - **Een URL in een tabelcel wordt kale tekst** (`mdconv/sources/pdf_tabellinks.py`, kb WP-129).
   pdf-inspector maakt van een URL een link naar zichzelf en slokt in een tabelrij soms de celscheiding
   op (`[url|](url|)`, 168 keer in 800-53r5). Alleen een link waarvan tekst en doel gelijk zijn en die met

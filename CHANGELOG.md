@@ -3,6 +3,17 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 15 december 2026 — PDF: beginletters van een voetnoot (kb WP-133, deel B)
+
+In NIST CSWP 40 stond noot 1 als "1ppendices D and E have been moved to the Privacy Framework website A at …": pdf-inspector zet bij een
+nootcijfer in superscript de eerste letter van de noot achter haar eerste regel.
+
+- **`mdconv/sources/pdf_boomnoot.py`** (nieuw): zet die letters terug als de noot daarna teken voor teken gelijk is aan die in de
+  structuurboom, en er maar één plaats is waar dat past. Geen tekst uit de boom, alleen een andere plaats voor dezelfde letters.
+- `files.leesbare_pdf()` en `files._uit_de_boom()` (was `_met_boomtabellen`): na de tabellen. Verslag in `extra.boomnoot`.
+- Over de 53 PDF's van de kennisbank, beide routes: 52 byte-gelijk, ook het verslag. In CSWP 40 zijn het negen noten: 1, 4–7 en 10–13.
+- Tests: 889 (18 in `tests/test_pdf_boomnoot.py`, nieuw). Fixture: p. 6 en 13 van CSWP 40, met hun boom.
+
 ## 15 december 2026 — PDF: een tabel uit de structuurboom (kb WP-133)
 
 pdf-inspector las de Core-tabel van NIST CSWP 40 (bijlage A, tien pagina's, 138 uitkomsten) door elkaar: het nummer van een
