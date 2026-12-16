@@ -63,6 +63,7 @@ mdconv/
     docx.py                Word-bestand → raw-vorm; generieke lezer met een `Kaart` per uitgever (HUDOC = `hudoc_docx.py`), koppen uit `outlineLvl`/`Heading N`, noten native, weigert wat het niet kent
     html_document.py       HTML-pagina → raw-vorm; container `<main>` → `<article>` → `[role=main]` en weigert als dat niet eenduidig is; bewaart alleen de gekozen inhoud als bron
     officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF; de identiteit van elke soort (`slug()`) komt uit de metadata
+    op_kamerstuk.py        wat er in één `<kamerstuk>` staat → raw-Markdown, met de zelfcontrole; `officiele_bekendmakingen.py` haalt op en kiest op de wortel
     op_herkenning.py       elke invoervorm van een officiële publicatie (id, link, citaat) → één KOOP-id of de reden waarom niet; vraagt niets op
     op_zoek.py             de zoekdienst (SRU) van KOOP: dossier, behandeld, tweeling, bijlagen; een volledig antwoord of een weigering, nooit een document
     pasted_text.py         handmatig geplakte tekst (kaal of verrijkte HTML) → markdown
