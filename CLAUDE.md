@@ -62,7 +62,8 @@ mdconv/
     pdf_tabellinks.py      een URL in een tabelcel als kale tekst, niet als link die de celscheiding opslokt
     docx.py                Word-bestand → raw-vorm; generieke lezer met een `Kaart` per uitgever (HUDOC = `hudoc_docx.py`), koppen uit `outlineLvl`/`Heading N`, noten native, weigert wat het niet kent
     html_document.py       HTML-pagina → raw-vorm; container `<main>` → `<article>` → `[role=main]` en weigert als dat niet eenduidig is; bewaart alleen de gekozen inhoud als bron
-    officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF
+    officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF; de identiteit van elke soort (`slug()`) komt uit de metadata
+    op_herkenning.py       elke invoervorm van een officiële publicatie (id, link, citaat) → één KOOP-id of de reden waarom niet; vraagt niets op
     pasted_text.py         handmatig geplakte tekst (kaal of verrijkte HTML) → markdown
     pdf_images.py           losse afbeeldingen uit een PDF (pdfimages/pdfinfo, poppler)
   attachments.py            tijdelijke, token-based opslag van geëxtraheerde afbeeldingen
@@ -94,7 +95,7 @@ soort), zodat de route niets over engines of classificatie hoeft te weten.
 | CELEX (`32016R0679`), EUR-Lex link, **ELI-link** (`/eli/reg/2016/679/oj`), **`ECLI:EU:…`** | EUR-Lex |
 | **Geconsolideerde versie**: CELEX met datum (`02014R0910-20241018`) of gedateerde ELI (`/eli/reg/2014/910/2024-10-18`) | EUR-Lex (+ overwegingen uit de basishandeling) |
 | **`ECLI:NL:…`** of rechtspraak.nl-link | Rechtspraak.nl |
-| **Publicatie-id** (`kst-34851-4`) of officielebekendmakingen.nl-link | Officiële Bekendmakingen (alleen Kamerstukken; XML of weigering) |
+| **Officiële publicatie**: id (`kst-34851-4`, `ah-tk-…`, `h-ek-…`, `stb-…`, `blg-…`), link naar officielebekendmakingen.nl of repository.overheid.nl, of citaat (`34 851, nr. 3`, `Stb. 2018, 144`) | Officiële Bekendmakingen (omgezet wordt alleen een Kamerstuk met XML; de rest is een weigering met de reden, ook een D-nummer of Woo-id, en nooit een vraag aan EUR-Lex) |
 | HUDOC-link, item-id (`001-…`), **`ECLI:CE:ECHR:…`** | HUDOC (EHRM) |
 | wetten.overheid.nl-link of **BWB-nummer** (`BWBR0040940`) | wetten.overheid.nl |
 | **`ECLI:DE:…`** (Duitse rechtspraak) | OpenLegalData (terugval: rechtsprechung-im-internet.de) |

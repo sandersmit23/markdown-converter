@@ -113,7 +113,8 @@ def detect_source(query: str) -> str | None:
     q = query.strip()
     low = q.lower()
 
-    # Een publicatie-id (`kst-34851-4`) of een link naar de Officiële Bekendmakingen. Voorop,
+    # Een officiële publicatie, als id, link of citaat, ook een die de route niet kan ophalen: haar
+    # reden komt uit `publicatie_id()`, en niet als melding over een CELEX van EUR-Lex. Voorop,
     # want de herkenning is streng (volledig geankerd of op de host) en de rest is dat niet.
     if officiele_bekendmakingen.matches(q):
         return "officiele-bekendmakingen"

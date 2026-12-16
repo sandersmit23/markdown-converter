@@ -1,0 +1,22 @@
+<metadata_gegevens>
+<metadata name="OVERHEIDop.documentStatus" scheme="" content="Onopgemaakt" />
+<metadata name="DC.title" scheme="" content="Regels over gegevensvergaring voor de handhaving van de openbare orde (Wet gegevensvergaring openbare orde); Koninklijke boodschap; Koninklijke boodschap" />
+<metadata name="OVERHEIDop.configuratie" scheme="" content="https://repository.officiele-overheidspublicaties.nl/MasterConfiguraties/MC-OEP-Kamerstuk-Web/1.10/xml/MC-OEP-Kamerstuk-Web.xml" />
+<metadata name="OVERHEIDop.doctype" scheme="" content="Officiële Publicaties, versie 1.1" />
+<metadata name="OVERHEIDop.documenttitel" scheme="" content="Koninklijke boodschap" />
+<metadata name="OVERHEIDop.dossiernummer" scheme="" content="37090" />
+<metadata name="OVERHEIDop.dossiertitel" scheme="" content="Regels over gegevensvergaring voor de handhaving van de openbare orde (Wet gegevensvergaring openbare orde)" />
+<metadata name="OVERHEIDop.indiener" scheme="" content="D.M. van Weel" />
+<metadata name="OVERHEIDop.ondernummer" scheme="" content="1" />
+<metadata name="OVERHEIDop.publicationName" scheme="" content="Kamerstuk" />
+<metadata name="OVERHEIDop.vergaderjaar" scheme="" content="2026-2027" />
+<metadata name="DCTERMS.language" scheme="DCTERMS.RFC4646" content="nl" />
+<metadata name="DCTERMS.available" scheme="DCTERMS.W3CDTF" content="2026-12-09" />
+<metadata name="DCTERMS.issued" scheme="DCTERMS.W3CDTF" content="2026-12-03" />
+<metadata name="DC.type" scheme="OVERHEID.Informatietype" content="officiële publicatie" />
+<metadata name="OVERHEID.organisationType" scheme="OVERHEID.Organisatietype" content="staten generaal" />
+<metadata name="DC.creator" scheme="OVERHEID.StatenGeneraal" content="Tweede Kamer der Staten-Generaal" />
+<metadata name="DC.type" scheme="OVERHEIDop.KamerstukTypen" content="Koninklijke boodschap" />
+<metadata name="DC.type" scheme="OVERHEIDop.Parlementair" content="Kamerstuk" />
+<metadata name="DC.identifier" scheme="OVERHEIDop.ParlID" content="kst-1284531" />
+</metadata_gegevens>

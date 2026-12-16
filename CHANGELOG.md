@@ -3,6 +3,23 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — Herkenning en identiteit van officiële publicaties (kb WP-149 deel A)
+
+`ah-ek-…`, `h-ek-…`, `ah-1283595`, `34 851, nr. 3` en een D-nummer werden niet herkend en gingen door naar EUR-Lex, met een melding over een
+CELEX-nummer. En alleen een Kamerstuk had een documentidentiteit, waarbij een rijkswet naar haar R-nummer heette (`kst-36984r2222-nr-39`).
+
+- **`op_herkenning.py`** (nieuw): elk id, elke link en elke citeervorm wordt één KOOP-id, of de reden waarom niet (een dossier zonder stuknummer,
+  een dubbelzinnig `36600 B`, het Tractatenblad, een Woo-stuk). `detect_source()` geeft voor allemaal `officiele-bekendmakingen`.
+- **`slug()`** kent elke soort, uit de metadata: `ah-tk-20262027-nr-836`, `h-ek-20242025-39-nr-7-n1`, `stb-2026-nr-34-n1`, `blg-1215354`. Een
+  onopgemaakt stuk (`kst-1281314`) heet naar zijn dossier en ondernummer. **Drie ids veranderen**: de rijkswetstukken verliezen hun R-nummer.
+- **`lees_metadata()`**: het dossiernummer is opgeschoond (`dossiernummer_bron`, `toevoeging`, `rijkswet` ernaast), en de velden voor de frontmatter
+  komen mee (`type`, `category`, `bijlage`, `hoofddocument`, `vraagnummer` en andere). `kst-36800-XIV-7`, een begrotingsstuk in twee dossiers, weigert niet meer.
+- **`fetch()`**: verwijst KOOP door naar een ander stuk, dan is dat een weigering met het nieuwe id; het antwoord wordt niet stil gevolgd.
+- De tekst verandert niet: 47 van 47 bewaarde OP-XML-bronnen byte-gelijk aan hun raw, 44 met hetzelfde id. Van 631 eerdere vragen gaat er geen
+  naar een andere bron.
+- Tests: 303 nieuw in `tests/test_op_herkenning.py`; in `test_officiele_bekendmakingen.py` is één pin bewust veranderd (een Staatsblad heeft nu
+  een identifier). Fixtures: echte `metadata.xml` van 38 stukken in `tests/fixtures/op/`, elk met een `.bron`-bestand.
+
 ## 16 december 2026 — De bytes van een weigering, en `metadata.xml` als eigen bron (kb WP-147)
 
 Een geweigerd document liet alleen een melding na; wie de oorzaak zocht, moest het opnieuw ophalen. En van een officiële publicatie werd

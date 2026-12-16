@@ -23,6 +23,10 @@ gebruikt en geen anker afleidt; een noot is native (`[^1]` en `[^1]: …`), zoal
 rechtspraak. Opmaak (`<nadruk>`) levert geen `*` op: een kop die als `*Inleiding*` in de raw
 komt, matcht de kopherkenning niet meer. De tekst verandert er niet door.
 
+**Welke publicatie** een invoer is, zegt `op_herkenning.py`; hoe zij in de kennisbank heet, zegt `slug()` uit de
+metadata (kb WP-149). Beide kennen meer soorten dan `omzetten()` aankan: een Aanhangsel of een Staatsblad heeft zijn
+naam al, en weigert op zijn wortel.
+
 Wat de route **weigert** in plaats van raadt: een ander worteldocument dan `kamerstuk` (het
 vocabulaire van Staatsblad en Staatscourant is niet gemeten), elk element met tekst zonder
 eigen behandeling, een lijst die niet `expliciet` genummerd is, een geneste lijst, een
@@ -46,13 +50,8 @@ from .. import net
 from ..errors import ConversionError
 from ..herkomst import Herkomst
 from ..source_structure import record_source
+from . import op_herkenning
 from . import xml_gedeeld as xg
-
-# Een publicatie-id van de Officiële Bekendmakingen, kaal of in een link. Volledig
-# geankerd voor het kale geval: `kst-34851-4` is een id, `kst` in een zin niet.
-_ID = r"(?:kst|stb|stcrt|trb|ah-tk|kv-tk|h-tk|blg)-[a-z0-9]+(?:-[a-z0-9]+)*"
-ID_RE = re.compile(rf"^{_ID}$", re.I)
-LINK_RE = re.compile(rf"officielebekendmakingen\.nl/({_ID})(?:[./?#]|$)", re.I)
 
 _BASIS = "https://zoek.officielebekendmakingen.nl"
 _TIMEOUT = 60
@@ -64,46 +63,113 @@ _TRANSPARANT = {"algemeen", "vrije-tekst", "tekst", "stuk", "al-groep"}
 
 
 def matches(query: str) -> bool:
-    """Is dit een publicatie-id of een link naar de Officiële Bekendmakingen?
+    """Is dit een officiële publicatie? Ook als de route haar niet kan ophalen: dan zegt `publicatie_id()` waarom.
 
-    De link wordt niet geopend om hem te herkennen.
+    Zonder dat tweede ging zo'n vraag door naar EUR-Lex. De link wordt niet geopend om hem te herkennen.
     """
-    q = query.strip()
-    return bool(ID_RE.match(q) or LINK_RE.search(q))
+    return op_herkenning.herken(query) is not None
 
 
 def publicatie_id(query: str) -> str:
-    q = query.strip()
-    m = ID_RE.match(q) or LINK_RE.search(q)
-    if not m:
+    """Het KOOP-id in kleine letters, of een weigering met de reden.
+
+    KOOP aanvaardt kleine letters, en `kb_fetch` noemt een map naar dit id: met hoofdletters kreeg een schijf die ze
+    onderscheidt, twee mappen voor één stuk.
+    """
+    h = op_herkenning.herken(query)
+    if h is None:
         raise ConversionError(
             "Geen geldig publicatienummer herkend (bv. kst-34851-4 of "
             "https://zoek.officielebekendmakingen.nl/kst-34851-4.html).")
-    return (m.group(1) if m.lastindex else m.group(0)).lower()
+    if h.id is None:
+        raise ConversionError(f"Deze invoer is niet op te halen: {h.reden}.")
+    return h.id.lower()
 
 
 def slug(pub_id: str, metadata: dict) -> str:
-    """De documentidentiteit, volgens `identifiers.md` van de kennisbank.
+    """De documentidentiteit, volgens `identifiers.md` van de kennisbank (besluit 9.13).
 
-    Een Kamerstuk krijgt `kst-<dossier>-nr-<ondernummer>`, uit de metadata van de bron en
-    niet uit het patroon van het id. Wat geen Kamerstuk is heeft geen afgesproken slug en
-    wordt hier niet bedacht.
+    Uit de metadata van de bron en niet uit het patroon van het id: alleen daar staat het nummer van een onopgemaakt
+    stuk (`kst-1281314` is 36800 XIV, nr. Q). Leest ook een zijbestand van vóór kb WP-149, met een dossiernummer zoals de
+    bron het schreef; daarom schoont deze functie zelf op. Ontbreekt er iets, dan is dat een weigering met het veld.
     """
-    dossier, onder = metadata.get("dossiernummer"), metadata.get("ondernummer")
-    if pub_id.startswith("kst-") and dossier and onder:
-        kaal = re.sub(r"[^a-z0-9]", "", dossier.lower())
-        nr = re.sub(r"[^a-z0-9]", "", onder.lower())
-        if kaal and nr:
-            return f"kst-{kaal}-nr-{nr}"
-    raise ConversionError(
-        f"Voor {pub_id} is geen documentidentiteit af te leiden uit de metadata (dossier "
-        f"{dossier!r}, ondernummer {onder!r}); omzetting geweigerd.")
+    soort = pub_id.split("-", 1)[0]
+    herdruk = op_herkenning.herdruk(metadata.get("identifier") or pub_id)
+    # Eerst de bijlage: ze draagt de nummers van haar hoofddocument en zou anders zijn naam krijgen.
+    if soort == "blg":
+        return pub_id
+    if any(t["waarde"] == "Bijlage" for t in metadata.get("type") or []):
+        raise _geen_identiteit(pub_id, "DC.type zegt Bijlage, en het id begint niet met blg-")
+    if soort == "kst":
+        dossier = _dossier(metadata.get("dossiernummer") or "")
+        onder = re.sub(r"[^a-z0-9]", "", (metadata.get("ondernummer") or "").lower())
+        if dossier is None or not onder:
+            raise _geen_identiteit(pub_id, f"dossiernummer {metadata.get('dossiernummer')!r}, ondernummer "
+                                           f"{metadata.get('ondernummer')!r}")
+        return f"kst-{dossier[0].lower()}-nr-{onder}{herdruk}"
+    if soort == "ah":
+        return (f"ah-{_kamer(pub_id, metadata)}-{_vergaderjaar(pub_id, metadata)}-nr-"
+                f"{_veld(pub_id, metadata, 'aanhangselNummer', r'[0-9]+')}{herdruk}")
+    if soort == "kv":
+        nummers = metadata.get("vraagnummer") or []
+        if len(nummers) != 1 or not re.fullmatch(r"[0-9]+(?:Z[0-9]+)?", nummers[0], re.I):
+            raise _geen_identiteit(pub_id, f"vraagnummer {nummers!r}")
+        return f"kv-{_kamer(pub_id, metadata)}-{nummers[0].lower()}{herdruk}"
+    if soort == "h":
+        return (f"h-{_kamer(pub_id, metadata)}-{_vergaderjaar(pub_id, metadata)}-"
+                f"{_veld(pub_id, metadata, 'publicationIssue', r'[0-9]+')}-nr-"
+                f"{_veld(pub_id, metadata, 'handelingenItemNummer', r'[0-9]+')}{herdruk}")
+    if soort in ("stb", "stcrt"):
+        return (f"{soort}-{_veld(pub_id, metadata, 'jaargang', r'[0-9]{4}')}-nr-"
+                f"{_veld(pub_id, metadata, 'publicationIssue', r'[0-9]+')}{herdruk}")
+    raise _geen_identiteit(pub_id, "een onbekende soort")
+
+
+def _geen_identiteit(pub_id: str, waarom: str) -> ConversionError:
+    return ConversionError(
+        f"Voor {pub_id} is geen documentidentiteit af te leiden uit de metadata ({waarom}); omzetting geweigerd.")
+
+
+def _veld(pub_id: str, metadata: dict, naam: str, patroon: str) -> str:
+    waarde = metadata.get(naam) or ""
+    if not re.fullmatch(patroon, waarde):
+        raise _geen_identiteit(pub_id, f"{naam} {waarde or None!r}")
+    return waarde
+
+
+def _vergaderjaar(pub_id: str, metadata: dict) -> str:
+    return _veld(pub_id, metadata, "vergaderjaar", r"[0-9]{4}-[0-9]{4}").replace("-", "")
+
+
+def _kamer(pub_id: str, metadata: dict) -> str:
+    """`tk` of `ek` uit `DC.creator`; een onopgemaakt stuk (`ah-1284200`) noemt zijn Kamer nergens anders."""
+    instantie = metadata.get("instantie")
+    kamer = {"Tweede Kamer der Staten-Generaal": "tk", "Eerste Kamer der Staten-Generaal": "ek"}.get(instantie or "")
+    gevraagd = re.match(r"[a-z]+-(tk|ek)-", pub_id)
+    if kamer is None or (gevraagd and gevraagd[1] != kamer):
+        raise _geen_identiteit(pub_id, f"DC.creator {instantie!r}")
+    return kamer
+
+
+def _dossier(ruw: str) -> tuple[str, str | None, str | None] | None:
+    """Een dossiernummer als (dossier, toevoeging, rijkswet), of `None` als het geen gemeten vorm heeft.
+
+    `36984-(R2222)` is dossier 36984 van een rijkswet, en het R-nummer is geen deel van zijn naam: zonder dit heette het
+    stuk `kst-36984r2222-nr-39`. De Eerste Kamer schrijft `36800 XIV` en de Tweede `36800-XIV`; dat is één dossier.
+    """
+    m = re.fullmatch(r"(.+?)(?:[\s-]*\((R\d+)\))?", ruw.strip())
+    if not m:
+        return None
+    kern = re.sub(r"[\s-]+", "-", re.sub(r"^(\d{2})\s(\d{3})(?!\d)", r"\1\2", m[1]))
+    delen = re.fullmatch(r"(?:[0-9]+|[A-Za-z]+)(?:-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*))?", kern)
+    return (kern, delen[1], m[2]) if delen else None
 
 
 def fetch(query: str) -> tuple[str, str, Herkomst]:
     pub_id = publicatie_id(query)
     url = f"{_BASIS}/{pub_id}.xml"
     r = net.documents().get(url, timeout=_TIMEOUT)
+    _weiger_doorverwijzing(r, pub_id)
     if r.status_code == 404:
         raise ConversionError(
             f"{pub_id} heeft geen officiële XML (404). Een bijlage of een stuk zonder "
@@ -121,8 +187,26 @@ def fetch(query: str) -> tuple[str, str, Herkomst]:
     return converteer(data, metadata_bytes, pub_id, url)
 
 
+def _weiger_doorverwijzing(r, pub_id: str) -> None:
+    """KOOP vervangt een onopgemaakt stuk door zijn opgemaakte versie en verwijst het oude id dan door.
+
+    `kst-1258644.xml` antwoordt met `kst-32813-1564.xml`. Dat stil volgen geeft een ander document dan gevraagd; het
+    antwoord wordt dus niet omgezet en niet vastgelegd, en de melding noemt het id dat er nu voor staat.
+    """
+    doel = getattr(r, "url", None)
+    if not doel:
+        return
+    h = op_herkenning.herken(doel)
+    if h is not None and h.id is not None:
+        if h.id.lower() != pub_id:
+            raise ConversionError(f"{pub_id} is vervangen door {h.id}; vraag dat id op.")
+    elif getattr(r, "history", None):
+        raise ConversionError(f"{pub_id} wordt doorverwezen naar {doel}, en dat is geen publicatie; omzetting geweigerd.")
+
+
 def _haal_metadata(pub_id: str) -> bytes:
     mr = net.documents().get(_metadata_url(pub_id), timeout=_TIMEOUT)
+    _weiger_doorverwijzing(mr, pub_id)
     if mr.status_code != 200 or not mr.content:
         raise ConversionError(
             f"De metadata van {pub_id} is niet op te halen (status {mr.status_code}); zonder "
@@ -155,8 +239,8 @@ def converteer(data: bytes, metadata_bytes: bytes, pub_id: str,
     """Zet de XML en zijn metadata om; los van het netwerk, en dus te testen.
 
     De bytes worden vóór de omzetting vastgelegd, anders laat een weigering alleen haar melding
-    na (kb WP-147). De slug is dan al nodig, maar weigert niet eerder dan voorheen: een
-    Staatsblad moet "geen enkel <kamerstuk>" blijven melden en niet "geen documentidentiteit".
+    na (kb WP-147). De slug is dan al nodig, maar weigert niet eerder dan voorheen: een stuk met een
+    andere wortel moet "geen enkel <kamerstuk>" blijven melden en niet "geen documentidentiteit".
     """
     url = url or f"{_BASIS}/{pub_id}.xml"
     try:
@@ -200,6 +284,16 @@ _META_ENKEL = {
     "DC.identifier": "identifier", "OVERHEIDop.documentStatus": "status",
 }
 
+# Wat de frontmatter van de kennisbank nodig heeft buiten de identiteit (besluit 9.17), onder de naam die de bron eraan
+# geeft. Een veld dat meer dan eens kan voorkomen is een lijst, zodat een tweede waarde niet stil wegvalt.
+_META_BRON = {
+    f"OVERHEIDop.{naam}": naam for naam in (
+        "hoofddocument", "aanhangselNummer", "publicationIssue", "handelingenItemNummer", "jaargang",
+        "datumOntvangst", "datumIndiening", "datumVergadering", "datumOndertekening")}
+_META_LIJST = {"OVERHEID.category": "category", **{
+    f"OVERHEIDop.{naam}": naam for naam in (
+        "bijlage", "vraagnummer", "adviesRvS", "behandeldDossier", "ontvanger")}}
+
 
 def lees_metadata(data: bytes, pub_id: str) -> dict:
     """De velden uit `metadata.xml`, met de identiteitscontrole.
@@ -215,6 +309,12 @@ def lees_metadata(data: bytes, pub_id: str) -> dict:
             uit["indieners"].append(inhoud)
         elif naam in _META_ENKEL and inhoud:
             uit.setdefault(_META_ENKEL[naam], inhoud)
+        elif naam in _META_BRON and inhoud:
+            uit.setdefault(_META_BRON[naam], inhoud)
+        elif naam in _META_LIJST and inhoud:
+            uit.setdefault(_META_LIJST[naam], []).append(inhoud)
+        elif naam == "DC.type" and inhoud:
+            uit.setdefault("type", []).append({"waarde": inhoud, "scheme": el.get("scheme") or None})
     if (uit.get("identifier") or "").lower() != pub_id:
         raise ConversionError(
             f"De metadata noemt zichzelf {uit.get('identifier')!r} en niet {pub_id}; "
@@ -229,15 +329,27 @@ def lees_metadata(data: bytes, pub_id: str) -> dict:
         if not all(lijst):
             raise ConversionError(f"Een lege plek in de dossiernummers ({uit['dossiernummer']!r}); "
                                   "omzetting geweigerd.")
-        uit["dossiernummers"] = lijst
-        if len(lijst) > 1:
-            id_dossier = pub_id.split("-")[1] if pub_id.startswith("kst-") else None
-            kaal = re.sub(r"[^a-z0-9]", "", lijst[0].lower())
-            if id_dossier is not None and id_dossier != kaal:
+        # `36984-(R2222)` en `36800 XIV` in de vorm van het dossier; wat de bron schreef blijft ernaast staan. Een vorm
+        # die niet gemeten is, blijft zoals hij is, en dan weigert `slug()`.
+        gelezen = [_dossier(d) for d in lijst]
+        schoon = [g[0] if g else d for g, d in zip(gelezen, lijst)]
+        if schoon != lijst:
+            uit["dossiernummer_bron"] = uit["dossiernummer"]
+        if gelezen[0] and gelezen[0][1]:
+            uit["toevoeging"] = gelezen[0][1]
+        if gelezen[0] and gelezen[0][2]:
+            uit["rijkswet"] = gelezen[0][2]
+        uit["dossiernummers"] = schoon
+        if len(schoon) > 1 and pub_id.startswith("kst-") and not op_herkenning.is_numeriek(pub_id):
+            # Het hele dossier van het id, met toevoeging: `kst-36800-xiv-7` staat in `36800-XIV;32813`.
+            id_dossier = pub_id.removesuffix(op_herkenning.herdruk(uit["identifier"]))[len("kst-"):].rpartition("-")[0]
+            if id_dossier != schoon[0].lower():
                 raise ConversionError(
                     f"{pub_id} staat in de dossiers {lijst}, en het eerste is niet het dossier van "
                     "het publicatie-id; omzetting geweigerd.")
-            uit["dossiernummer"] = lijst[0]
+        uit["dossiernummer"] = schoon[0]
+    if op_herkenning.is_numeriek(pub_id):
+        uit["onopgemaakt"] = uit["identifier"]
     return uit
 
 

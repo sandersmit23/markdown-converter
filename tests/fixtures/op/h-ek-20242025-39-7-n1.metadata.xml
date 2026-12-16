@@ -1,0 +1,23 @@
+<metadata_gegevens>
+<metadata name="OVERHEIDop.documentStatus" scheme="" content="Onopgemaakt" />
+<metadata name="DC.title" scheme="" content="Sluiting" />
+<metadata name="OVERHEIDop.configuratie" scheme="" content="https://repository.officiele-overheidspublicaties.nl/MasterConfiguraties/MC-OEP-HandelingenVLOS-Web/1.12/xml/MC-OEP-HandelingenVLOS-Web.xml" />
+<metadata name="OVERHEIDop.doctype" scheme="" content="Officiële Publicaties, versie 1.1" />
+<metadata name="OVERHEIDop.handelingenItemNummer" scheme="" content="7" />
+<metadata name="OVERHEIDop.publicationIssue" scheme="" content="39" />
+<metadata name="OVERHEIDop.publicationName" scheme="" content="Handelingen" />
+<metadata name="OVERHEIDop.vergaderjaar" scheme="" content="2024-2025" />
+<metadata name="OVERHEIDop.versieInformatie" scheme="" content="Herdruk" />
+<metadata name="DCTERMS.language" scheme="DCTERMS.RFC4646" content="nl" />
+<metadata name="DCTERMS.available" scheme="DCTERMS.W3CDTF" content="2025-09-25" />
+<metadata name="DCTERMS.issued" scheme="DCTERMS.W3CDTF" content="2025-09-09" />
+<metadata name="OVERHEIDop.datumVergadering" scheme="DCTERMS.W3CDTF" content="2025-09-09" />
+<metadata name="DC.type" scheme="OVERHEID.Informatietype" content="officiële publicatie" />
+<metadata name="OVERHEID.organisationType" scheme="OVERHEID.Organisatietype" content="staten generaal" />
+<metadata name="DC.creator" scheme="OVERHEID.StatenGeneraal" content="Eerste Kamer der Staten-Generaal" />
+<metadata name="OVERHEID.category" scheme="OVERHEID.TaxonomieBeleidsagenda" content="Bestuur | Parlement" />
+<metadata name="DC.type" scheme="OVERHEIDop.HandelingTypen" content="Sluiting" />
+<metadata name="DC.type" scheme="OVERHEIDop.Parlementair" content="Handeling" />
+<metadata name="DC.identifier" scheme="OVERHEIDop.ParlID" content="h-ek-20242025-39-7-n1" />
+<metadata name="DCTERMS.replaces" scheme="OVERHEIDop.ParlID" content="h-ek-20242025-39-7" />
+</metadata_gegevens>

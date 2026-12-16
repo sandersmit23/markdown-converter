@@ -9,7 +9,7 @@ Een geüpload bestand of een link naar een Kamerstuk komt als document in de ken
 
 | Invoer | Route | Bewaarde bron (`source_format`) | Weigert bij |
 |---|---|---|---|
-| `kst-…` of link | `officiele_bekendmakingen.py` | `op-xml` | geen XML (404), ander worteldocument dan `kamerstuk`, een element zonder behandeling, een woordtelling die niet klopt |
+| `kst-…`, link of citaat (`34 851, nr. 3`) | `op_herkenning.py`, `officiele_bekendmakingen.py` | `op-xml` | geen XML (404), een dossier zonder stuknummer, een stuk dat KOOP door een ander verving, ander worteldocument dan `kamerstuk`, een element zonder behandeling, een woordtelling die niet klopt |
 | `.docx` | `docx.py` (`WORD_KAART`) | `docx` | stijl zonder herkomst naar `Normal`, automatische nummering, tekstvak/afbeelding, eindnoot, bijgehouden wijziging, samengevoegde cel, tabel in tabel |
 | `.html`/`.htm` | `html_document.py` | `html` (de gekozen container, niet de hele pagina) | geen eenduidige `<main>`/`<article>`/`[role=main]`, samengevoegde cellen zonder sluitend raster |
 | `.pdf` | pdf-inspector | `pdf` (alleen als herkomst; de kennisbank herberekent er niets uit) | geen tekstlaag (scan) |

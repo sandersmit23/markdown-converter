@@ -320,15 +320,20 @@ def test_een_stuk_in_twee_dossiers_heet_naar_het_eerste():
 # Een weigering laat haar bytes achter (kb WP-147). De omzetting zelf verandert niet, en de reden ook niet.
 
 def test_een_staatsblad_weigert_op_zijn_wortel_en_niet_op_zijn_identiteit(monkeypatch):
-    """De slug is sinds kb WP-147 al vóór de omzetting nodig, voor de vastlegging. Een Staatsblad heeft er
-    geen; zou dat eerder weigeren, dan telt de census van de kennisbank alles als "geen documentidentiteit"."""
+    """De slug is sinds kb WP-147 al vóór de omzetting nodig, voor de vastlegging. Zou die eerder weigeren dan de
+    wortel, dan telt de census van de kennisbank alles als "geen documentidentiteit". Sinds kb WP-149 heeft een
+    Staatsblad er een, en dragen de bewaarde bytes die naam."""
     xml = (FIXTURES / "staatsblad.xml").read_bytes()
     metadata = (FIXTURES / "stb-2026-187.metadata.xml").read_bytes()
     _netwerk(monkeypatch, **{f"{BASIS}/stb-2026-187.xml": _Antwoord(200, xml),
                              f"{BASIS}/stb-2026-187/metadata.xml": _Antwoord(200, metadata)})
     with pytest.raises(ConversionError, match="geen enkel <kamerstuk>") as fout:
         from_link("stb-2026-187")
-    assert _vastgelegd(fout) == [("document", _sha(xml), "stb-2026-187"), ("metadata", _sha(metadata), "stb-2026-187")]
+    assert _vastgelegd(fout) == [("document", _sha(xml), "stb-2026-nr-187"), ("metadata", _sha(metadata), "stb-2026-nr-187")]
+
+    # Ook een stuk zonder bruikbare metadata meldt zijn wortel; de bytes heten dan naar het publicatie-id.
+    with pytest.raises(ConversionError, match="geen enkel <kamerstuk>"):
+        ob.converteer(xml, metadata.replace(b"OVERHEIDop.jaargang", b"OVERHEIDop.iets"), "stb-2026-187")
 
 
 def test_een_kamerstuk_zonder_ondernummer_weigert_nog_steeds_op_zijn_identiteit():
