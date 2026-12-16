@@ -57,6 +57,7 @@ mdconv/
     pdf_boomtabel.py       een tabel die pdf-inspector aantoonbaar door elkaar las, uit die boom; alleen bij dezelfde woorden in dezelfde aantallen
     pdf_boomnoot.py        de beginletters van een voetnoot die pdf-inspector naar het eind van de eerste regel zette, terug; alleen als de noot verder teken voor teken die uit de boom is
     pdf_boomvolgorde.py    lopende tekst die pdf-inspector dwars door een kader las, en een kop in stukken, in de volgorde van die boom; alleen verplaatsen, en alleen met dezelfde woorden en tekens
+    pdf_vlakken.py         getekende kaders naast de tekst en de lijn boven de voetnoten, uit de lijnen van een pagina; verdeelt tekens, schrijft geen Markdown
     pdf_breuken.py         een breuk waarvan pdf-inspector teller en noemer los in de tekst zette, als "1/n²"; naar de plaats van tekens en streep op de pagina, met alleen benoemde toevoegingen
     pdf_tabellinks.py      een URL in een tabelcel als kale tekst, niet als link die de celscheiding opslokt
     docx.py                Word-bestand → raw-vorm; generieke lezer met een `Kaart` per uitgever (HUDOC = `hudoc_docx.py`), koppen uit `outlineLvl`/`Heading N`, noten native, weigert wat het niet kent

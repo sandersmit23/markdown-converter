@@ -116,6 +116,15 @@ architectuur en verwijst hiernaartoe.
   van de maker in hetzelfde stuk, en een boom die zelf niet op leesvolgorde staat. In het zijbestand (`extra.boomvolgorde`) staat per
   stuk de pagina, en bij een weigering `niet_vervangen` met de reden. Van de 53 PDF's raakt dit er zes: SP 800-226 (21 stukken),
   IR 8062 (4), CSWP 40 (2), EDPB 07/2020, en twee VWS-consultatiestukken (elk 1).
+- **Ook als de boom zelf door het kader leest** (`mdconv/sources/pdf_vlakken.py`, kb WP-139, 16 december 2026). In NISTIR 8062 leest op
+  p. 9, 15 en 19 ook de structuurboom van links naar rechts door een kader heen. Daar beslist de getekende rechthoek: de alinea's
+  erlangs worden uit de regels van de pagina opgebouwd, en het kader komt na de hele alinea waar het naast begint, nooit in een zin en
+  nooit boven een kop die erboven staat. Daarnaast, elk apart en alleen als het op één manier kan: twee woorden die over de rand aaneen
+  stonden ("andinstallation"), lopende tekst die hij voor een tabel aanzag, een figuur die in de boom vóór haar eigen kop staat, en een
+  voetnoot die vastzat aan de laatste zin boven de nootlijn. Bij dat laatste komt er alleen een alineagrens bij. De tekens blijven dezelfde, in
+  dezelfde aantallen. Een nootcijfer dat pdf-inspector kwijtraakte wordt niet teruggezet, maar staat per pagina in `ontbrekende_cijfers`.
+  Van de 53 PDF's raakt dit er 17; buiten IR 8062, CSWP 40 en één pagina van een VWS-consultatie gaat het alleen om een noot die
+  loskomt van de tekst.
 - **Een breuk in een zin wordt een breuk** (`mdconv/sources/pdf_breuken.py`, kb WP-137, 15 december 2026). De streep van een breuk is
   een getekende lijn, en pdf-inspector ziet haar niet: teller en noemer komen los in de tekst, soms een regel hoger of op een eigen
   regel. In SP 800-226 stond zo "set δ ≤ n²" waar de PDF "δ ≤ 1/n²" zegt, het omgekeerde advies, met alle tekens aanwezig.

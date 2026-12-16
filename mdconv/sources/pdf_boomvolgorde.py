@@ -19,8 +19,23 @@ opmaak. De stap gaat zo:
 3. **Het stuk.** De regels van X, en wat daar volgens de boom tussen hoort en omgekeerd, tot de volgorde ervóór en
    erna klopt. Meestal is dat een halve pagina. Wat pdf-inspector heel liet, blijft letterlijk staan en schuift alleen.
 4. **Dezelfde tekens, en allemaal** (besluit 12.4 van kb-plan 12). Elk woord van het stuk heeft een plaats in de boom,
-   elke alinea van de boom in dat stuk staat er helemaal, en de boom zelf staat daar op leesvolgorde
-   (`_controleer_volgorde`). Anders blijft de oude lezing staan, met de reden.
+   elke alinea van de boom in dat stuk staat er helemaal, op een nootcijfer na dat pdf-inspector verloor, en de boom zelf
+   staat daar op leesvolgorde (`_controleer_volgorde`). Anders blijft de oude lezing staan, met de reden.
+
+Sinds kb WP-139 (16 december 2026) ook deze vijf, elk apart uit te zetten (`INGREPEN`). Zij kwamen alle uit NISTIR 8062 en
+CSWP 40, waar de stap hierboven weigerde of niets zag:
+
+- `kader`: de boom leest zelf dwars door een getekend kader. Dan komen de alinea's langs dat kader uit de regels van de pagina
+  (`pdf_vlakken`), en het kader na de hele alinea waar het naast begint.
+- `woord`: pdf-inspector schreef twee woorden over de rand van een kader aaneen ("andinstallation"). Alleen gesplitst als dat op
+  precies één manier in de gaten van de boom past (`_splits_aaneen`).
+- `tabel`: lopende tekst die hij voor een tabel aanzag, op een pagina waar boom noch lijnen een tabel hebben (`_valse_tabellen`).
+- `bijschrift`: "Figure 5: …" als gewone alinea naast een `Figure` is haar bijschrift, en beide horen onder de kop erboven
+  (`_bij_hun_figuur`).
+- `nootlijn`: een noot die vastzit aan de laatste zin erboven, terwijl er een lijn tussen staat. Alleen een alineagrens, er
+  verschuift niets (`_knippen`): een eerste proef herschikte zulke pagina's, en maakte er in vier andere documenten slechter.
+
+Een verloren nootcijfer wordt niet teruggezet maar gemeld, onder `ontbrekende_cijfers` (besluit V6-2 van kb-plan 12).
 
 Wat een alinea is. Een maker knipt één alinea soms in stukken (het eerste regeltje naast een kader een eigen `P`, de
 rest losse `Span`s). Twee stukken die in de boom op elkaar volgen, zijn één alinea als het tweede op dezelfde regel of
@@ -48,6 +63,8 @@ from .pdf_boom import _LIGATUREN, _REGEL, Boom, Element, NietLeesbaar, Stuk, lee
 from .pdf_boomnoot import met_boomnoten
 from .pdf_boomtabel import _woorden, met_boomtabellen
 from .pdf_tabellinks import _SCHEIDING, zonder_tabellinks
+from .pdf_vlakken import _KLEIN, Bladen, NietTeScheiden, door_kolommen, langs_kaders, plek_voor_blok, top
+from .pdf_vlakken import basislijn as _basislijn
 
 _KOPPEN = {"H", "H1", "H2", "H3", "H4", "H5", "H6", "Title"}
 # Een element dat alleen andere groepeert.
@@ -68,6 +85,11 @@ _ZINSEINDE = ".?!"
 _ZELFDE_ALINEA = 2.5           # keer de lettergrootte, tussen twee basislijnen
 # Tekens: een korter stuk is een nootcijfer, een index of een los streepje.
 _MINST = 5
+# Wat de stap sinds kb WP-139 ook herstelt, elk apart uit te zetten (`_bepaal`).
+INGREPEN = frozenset({"woord", "bijschrift", "kader", "tabel", "nootlijn"})
+_LANGSTE_WOORD = 60
+_LIJSTTEKENS = "-–—•▪◦‣●"
+_BIJSCHRIFT = re.compile(r"Fig(?:ure|\.)\d+[:.]")        # zonder witruimte
 
 # Niet vergeleken, wel meegenomen: een afbreekstreepje staat niet altijd in de boom, een opsommingsteken niet altijd in
 # de Markdown, en een sterretje is daar opmaak.
@@ -107,13 +129,14 @@ def _norm(letters: str) -> str:
 # 1. De alinea's van de boom
 # --------------------------------------------------------------------------
 
-@dataclass
+@dataclass(eq=False)
 class _Alinea:
     soort: str
     pagina: int
     tekens: list
     begin: int = 0             # plaats in de tekst van de boom
     eind: int = 0
+    vlak: int | None = None    # opnieuw opgebouwd langs een kader: 0 ernaast, anders het nummer van het kader
 
     def regels(self) -> list[list]:
         uit = [[self.tekens[0]]]
@@ -157,13 +180,9 @@ def _blokken(element: Element, uit: list) -> None:
         _blokken(kind, uit)
 
 
-def _basislijn(regel: list) -> float:
-    return Counter(round(t.y, 1) for t in regel).most_common(1)[0][0]
-
-
 def _sluit_aan(a: _Alinea, b: _Alinea, afstand: float) -> bool:
     """Gaat `b` verder waar `a` ophoudt: op dezelfde regel, of op de regel eronder in dezelfde kolom?"""
-    if a.pagina != b.pagina or a.soort in _APART or b.soort in _APART:
+    if a.pagina != b.pagina or a.soort in _APART or b.soort in _APART or (a.vlak, b.vlak) != (None, None):
         return False
     regels, volgende = a.regels(), b.regels()[0]
     laatste, eerste = regels[-1][-1], volgende[0]
@@ -179,7 +198,9 @@ def _sluit_aan(a: _Alinea, b: _Alinea, afstand: float) -> bool:
     return laatste.letter[-1:] not in _ZINSEINDE or laatste.x_eind >= rechts - 3 * em
 
 
-def _alineas(boom: Boom) -> list[_Alinea]:
+def _alineas(boom: Boom, bladen: Bladen | None = None, ingrepen=INGREPEN, melding: dict | None = None) -> list[_Alinea]:
+    """De alinea's van de boom. Met `bladen` ook langs de kaders waar de boom zelf doorheen leest; wat daar gebeurde of niet
+    kon, komt in `melding` ({pagina: (aantal alinea's, reden of None)})."""
     ruw: list = []
     _blokken(boom.wortel, ruw)
     gezien, los = set(), []
@@ -197,6 +218,8 @@ def _alineas(boom: Boom) -> list[_Alinea]:
         for boven, onder in zip(r := a.regels(), r[1:]):
             if (d := _basislijn(boven) - _basislijn(onder)) > 0:
                 afstanden[a.pagina][round(d / onder[0].em, 2)] += len(onder)
+    if bladen is not None and "kader" in ingrepen:
+        los = _langs_kaders(los, bladen, {} if melding is None else melding)
     uit: list[_Alinea] = []
     for a in los:
         gewoon = afstanden[a.pagina].most_common(1)
@@ -204,6 +227,8 @@ def _alineas(boom: Boom) -> list[_Alinea]:
             uit[-1].tekens += a.tekens
         else:
             uit.append(a)
+    if "bijschrift" in ingrepen:
+        uit = _bij_hun_figuur(uit)
     buiten: dict[tuple, list] = defaultdict(list)
     for stuk, tekens in boom._tekens.items():
         if stuk not in gezien:
@@ -213,12 +238,61 @@ def _alineas(boom: Boom) -> list[_Alinea]:
     return uit + [_Alinea(_BUITEN, p, ts) for (p, _), ts in sorted(buiten.items(), key=lambda x: x[0])]
 
 
+def _is_tekst(a: _Alinea) -> bool:
+    return a.soort == "LI" or a.soort not in _APART
+
+
+def _langs_kaders(los: list[_Alinea], bladen: Bladen, melding: dict) -> list[_Alinea]:
+    per: dict[int, list[_Alinea]] = {}
+    for a in los:
+        per.setdefault(a.pagina, []).append(a)
+    uit: list[_Alinea] = []
+    for nr, groep in per.items():
+        if any(_is_tekst(a) and door_kolommen(a) for a in groep) and bladen[nr].kaders:
+            try:
+                groep, aantal = langs_kaders(groep, bladen[nr], _is_tekst,
+                                             lambda soort, tekens, vlak, nr=nr: _Alinea(soort, nr, tekens, vlak=vlak))
+                if aantal:
+                    melding[nr] = aantal, None
+            except NietTeScheiden as fout:
+                melding[nr] = 0, str(fout)
+        uit += groep
+    return uit
+
+
+def _bij_hun_figuur(alineas: list[_Alinea]) -> list[_Alinea]:
+    """Een bijschrift dat de maker als gewone alinea opschreef ("Figure 5: …", direct naast een `Figure`), is er een. Staat de
+    figuur met haar bijschrift in de boom vóór een kop die op de pagina erboven staat, dan komt zij na de alinea waar zij
+    naast begint: anders hoorde Figure 5 van CSWP 40 (p. 19) bij de vorige paragraaf."""
+    for i, a in enumerate(alineas):
+        if a.soort == "P" and any(b.soort == "Figure" and b.pagina == a.pagina for b in alineas[max(0, i - 1):i + 2]) \
+                and _BIJSCHRIFT.match("".join(t.letter for t in a.tekens)):
+            a.soort = "Caption"
+    uit = list(alineas)
+    for figuur in [a for a in alineas if a.soort == "Figure"]:
+        i = uit.index(figuur)
+        blok = uit[i - 1:i + 1] if i and uit[i - 1].soort == "Caption" else uit[i:i + 2] \
+            if uit[i + 1:i + 2] and uit[i + 1].soort == "Caption" else []
+        if len({a.pagina for a in blok}) != 1:
+            continue
+        hoogte = max(map(top, blok))
+        if not any(a.pagina == figuur.pagina and a.soort in _KOPPEN and top(a) > hoogte for a in uit[i + 1:]):
+            continue
+        rest = [a for a in uit if a not in blok]
+        op_pagina = sorted((a for a in rest if a.pagina == figuur.pagina and a.soort not in _NOTEN), key=top, reverse=True)
+        plek = plek_voor_blok(op_pagina, hoogte)
+        j = rest.index(op_pagina[plek - 1]) + 1 if plek else rest.index(op_pagina[0])
+        uit = rest[:j] + blok + rest[j:]
+    return uit
+
+
 class _Stroom:
     """De tekst van de boom als één rij tekens zonder witruimte, met van elk teken zijn alinea."""
 
     def __init__(self, alineas: list[_Alinea]):
         self.alineas = alineas
         self.van: list[int] = []
+        self.klein: list[bool] = []                    # kleiner dan de regel waar het teken in staat
         self.regelbegin: set[int] = set()
         self.regeleind: set[int] = set()
         self.delen: dict[int, list[list[int]]] = defaultdict(list)   # per pagina [begin, eind]
@@ -227,7 +301,10 @@ class _Stroom:
             a.begin = len(letters)
             for regel in a.regels():
                 begin = len(letters)
-                letters += "".join(_norm(t.letter) for t in regel)
+                groot = max(t.em for t in regel)
+                for t in regel:
+                    letters += (n := _norm(t.letter))
+                    self.klein += [t.em < _KLEIN * groot] * len(n)
                 if len(letters) > begin:
                     self.regelbegin.add(begin)
                     self.regeleind.add(len(letters))
@@ -266,6 +343,7 @@ class _Woord:
     item: bool = False         # in de cel ervoor staat alleen een opsommingsteken
     plaats: int = -1           # in de stroom
     alinea: int = -1
+    gesplitst: str = ""        # het aaneengeschreven woord waar dit een helft van is
 
 
 @dataclass
@@ -337,8 +415,9 @@ def _lees_woorden(regel: _Regel, nr: int) -> list[_Woord]:
                 elif i in opmaak:
                     continue
                 elif not (n := _norm(c)):
-                    # Een los streepje of opsommingsteken hoort bij het woord ernaast.
-                    if uit and uit[-1].rij == rij and uit[-1].eind > cel:
+                    # Een los streepje hoort bij het woord ervoor, een opsommingsteken bij het woord erna.
+                    erna = tekst[i + 1 - plek:].lstrip()[:1] if c == "•" and nieuw else "|"
+                    if uit and uit[-1].rij == rij and uit[-1].eind > cel and erna in ("", "|"):
                         uit[-1].eind = i + 1
                     elif vooraf is None:
                         vooraf = i
@@ -478,6 +557,93 @@ def _ontdubbel(woorden: list[_Woord], vensters: list, stroom: _Stroom) -> None:
             bezet[w.plaats:w.plaats + len(w.tekst)] = b"\1" * len(w.tekst)
 
 
+def _splits_aaneen(woorden: list[_Woord], regels: list[_Regel], stroom: _Stroom, pagina: int | None) -> None:
+    """Een woord zonder plaats dat zonder rest precies twee gaten in de tekst van de boom op die pagina vult, op één manier,
+    zijn twee woorden die pdf-inspector aaneen schreef ("andinstallation", CSWP 40 p. 11). Een korte helft ("of")
+    past toevallig ergens, dus dan moet een van de twee ook aansluiten op het woord ernaast. Anders blijft het woord zonder
+    plaats, en dus de oude lezing."""
+    bezet = _bezet(woorden, stroom)
+    gaten: dict[int, dict[str, list[int]]] = {}
+
+    def gaten_van(nr: int) -> dict[str, list[int]]:
+        if nr not in gaten:
+            gaten[nr] = per = defaultdict(list)
+            for j, eind in _gaten(stroom, bezet, nr):
+                # Een gat van meer regels is ook elk deel ervan dat uit hele regels bestaat: in Figure 5 van CSWP 40 staan vier
+                # labels zonder plaats onder elkaar, en is elke letter van het gedraaide "CURRENT" een regel.
+                grens = [j, *(k for k in range(j + 1, eind) if k in stroom.regelbegin), eind]
+                for n, x in enumerate(grens):
+                    for y in grens[n + 1:]:
+                        if y - x > _LANGSTE_WOORD:
+                            break
+                        per[stroom.tekst[x:y]].append(x)
+        return gaten[nr]
+
+    i = 0
+    while i < len(woorden):
+        w = woorden[i]
+        i += 1
+        if w.plaats >= 0 or len(w.tekst) < 3:
+            continue
+        buren = [stroom.pagina(x.plaats) for x in woorden[max(0, i - 6):i + 5] if x.plaats >= 0]
+        nr = pagina if pagina is not None else max(set(buren), key=buren.count) if buren else None
+        if nr is None:
+            continue
+        voor = woorden[i - 2] if i > 1 and woorden[i - 2].plaats >= 0 else None
+        na = woorden[i] if i < len(woorden) and woorden[i].plaats >= 0 else None
+        open_ = gaten_van(nr)
+        manieren = [(k, x, y) for k in range(1, len(w.tekst))
+                    for x in open_.get(w.tekst[:k], ()) for y in open_.get(w.tekst[k:], ())
+                    if x != y and (_MINST <= k <= len(w.tekst) - _MINST
+                                   or voor and voor.plaats + len(voor.tekst) == x
+                                   or na and y + len(w.tekst) - k == na.plaats)]
+        # Twee gelijke labels in één figuur (tweemaal "Protect-P") zijn dezelfde manier: de tekst die eruit komt is gelijk.
+        if len({(k, stroom.van[x], stroom.van[y]) for k, x, y in manieren}) != 1:
+            continue
+        k, x, y = manieren[0]
+        t, n, eind = regels[w.regel].tekst, 0, w.begin
+        while n < k:
+            n += len(_norm(t[eind]))
+            eind += 1
+        begin = eind
+        while not _norm(t[begin]):
+            begin += 1
+        if n != k or "<" in t[w.begin:w.eind] or any(a < w.eind and b > w.begin for _, _, a, b in regels[w.regel].links):
+            continue
+        tweede = _Woord(w.tekst[k:], begin, w.eind, w.regel, w.rij, False, y, gesplitst=t[w.begin:w.eind])
+        w.tekst, w.eind, w.plaats, w.gesplitst = w.tekst[:k], eind, x, tweede.gesplitst
+        woorden.insert(i, tweede)
+        for q in (w, tweede):
+            bezet[q.plaats:q.plaats + len(q.tekst)] = b"\1" * len(q.tekst)
+            q.alinea = stroom.van[q.plaats]
+        del gaten[nr]
+        i += 1
+
+
+def _bezet(woorden: list[_Woord], stroom: _Stroom) -> bytearray:
+    """Per teken van de boom of er een woord van de Markdown op staat."""
+    uit = bytearray(len(stroom.tekst))
+    for w in woorden:
+        if w.plaats >= 0:
+            uit[w.plaats:w.plaats + len(w.tekst)] = b"\1" * len(w.tekst)
+    return uit
+
+
+def _gaten(stroom: _Stroom, bezet: bytearray, nr: int):
+    """(begin, eind) van elk stuk van de boom op die pagina waar geen woord van de Markdown staat, per alinea."""
+    for begin, eind in stroom.delen.get(nr, ()):
+        j = begin
+        while j < eind:
+            if bezet[j]:
+                j += 1
+                continue
+            k = j
+            while k < eind and not bezet[k] and stroom.van[k] == stroom.van[j]:
+                k += 1
+            yield j, k
+            j = k
+
+
 def _voeg_alineas_samen(woorden: list[_Woord], stroom: _Stroom) -> None:
     """Twee alinea's van de boom waar pdf-inspector één zin over heen laat lopen, zijn er één: daar zijn boom en Markdown
     het over eens. `_sluit_aan` mist ze als de regelafstand wisselt (CSWP 40 p. 9 en 17)."""
@@ -486,8 +652,11 @@ def _voeg_alineas_samen(woorden: list[_Woord], stroom: _Stroom) -> None:
         if a < 0 or b != a + 1 or w.regel != volgend.regel or w.rij != volgend.rij or w.tekst[-1] in _ZINSEINDE:
             continue
         van, naar = stroom.alineas[a], stroom.alineas[b]
+        if (van.vlak, naar.vlak) != (None, None):      # al opgebouwd uit de regels van de pagina
+            continue
         # Een lijstitem telt als vervolg als het met een kleine letter begint.
-        los = van.soort in _APART - {"LI"} or naar.soort in _APART - ({"LI"} if volgend.tekst[0].islower() else set())
+        los = van.soort in _APART - {"LI"} or naar.soort in _APART - ({"LI"} if volgend.tekst[0].islower() else set()) \
+            or (naar.soort == "LI" and naar.tekens[0].letter in _LIJSTTEKENS)
         if los or w.plaats + len(w.tekst) != van.eind or volgend.plaats != naar.begin or van.pagina != naar.pagina:
             continue
         einde, begin = van.regels()[-1], naar.regels()[0]
@@ -643,12 +812,16 @@ def _als_beeld(ws: list[_Woord], regels: list[_Regel], volgnummer: dict[int, int
         if r and reeks and r[0] == reeks[-1][0] and r[1] - reeks[-1][1] <= (2 if reeks[-1][1] == 0 else 1):
             reeks.append(r)
             continue
-        if reeks:
+        # Een rij labels met telkens één gevulde cel is geen tabel (Figure 5 van CSWP 40, p. 19).
+        if reeks and not any(len([c for c in regels[n].tekst.split("\n")[k].split("|") if c.strip()]) > 1 for n, k in reeks):
+            los += [w for w in ws if (w.regel, w.rij) in reeks]
+        elif reeks:
             teksten = [regels[n].tekst.split("\n")[k] for n, k in reeks]
             kolommen = len(teksten[0].strip().strip("|").split("|")) if teksten[0].strip() != "|" else 1
             teksten.insert(1, "|" + "---|" * max(kolommen, teksten[0].count("|") - 1))
             delen.append((min(w.plaats for n in reeks for w in eigen[n]), "\n".join(teksten)))
         reeks = [r] if r else []
+    los.sort(key=lambda w: w.plaats)
     for _, groep in groupby(los, key=lambda w: sum(p < w.plaats for p, t in delen if t.startswith("|"))):
         groep = list(groep)
         delen.append((groep[0].plaats, _als_tekst(groep, regels, volgnummer)))
@@ -680,8 +853,27 @@ def _controleer_volgorde(alineas: list[_Alinea]) -> None:
         vakken.append((links, rechts, boven, regels))
 
 
-def _schrijf(laag: int, hoog: int, regels: list[_Regel], woorden: list[_Woord], stroom: _Stroom) -> tuple[str, list[int]]:
-    """Het stuk van regel `laag` tot en met `hoog` in de volgorde van de boom, en de alinea's die erin staan."""
+def _verloren_cijfers(stroom: _Stroom, bezet, begin: int, eind: int) -> list[str] | None:
+    """Wat er van de boom tussen `begin` en `eind` niet in de Markdown staat, als dat alleen nootcijfers zijn: een los getal
+    in een kleinere letter dan de regel. Anders None. pdf-inspector verloor op p. 15 van NISTIR 8062 de verwijzing 22."""
+    uit, j = [], begin
+    while j < eind:
+        if bezet[j]:
+            j += 1
+            continue
+        k = j
+        while k < eind and not bezet[k] and stroom.klein[k] and stroom.tekst[k].isdigit():
+            k += 1
+        if not 0 < k - j < 4:
+            return None
+        uit.append(stroom.tekst[j:k])
+        j = k
+    return uit
+
+
+def _schrijf(laag: int, hoog: int, regels: list[_Regel], woorden: list[_Woord], stroom: _Stroom) -> tuple[str, list[int], bool]:
+    """Het stuk van regel `laag` tot en met `hoog` in de volgorde van de boom, de alinea's die erin staan, en of er in een van die
+    alinea's een nootcijfer mist."""
     eigen = [w for w in woorden if laag <= w.regel <= hoog]
     if any(w.alinea < 0 for w in eigen):
         raise _Geweigerd("een woord op deze plaats staat niet in de boom")
@@ -692,12 +884,15 @@ def _schrijf(laag: int, hoog: int, regels: list[_Regel], woorden: list[_Woord], 
         van_regel[w.regel].add(w.alinea)
         van_rij[w.regel, w.rij].add(w.alinea)
         per[w.alinea].append(w)
+    kwijt = False
     for a, ws in per.items():
         alinea = stroom.alineas[a]
         if alinea.soort == "Table" and any(van_regel[w.regel] != {a} for w in ws):
             raise _Geweigerd("in dit stuk staat een tabel van de maker")
         if alinea.soort not in _NOTEN | {_BUITEN} and sum(len(w.tekst) for w in ws) != alinea.eind - alinea.begin:
-            raise _Geweigerd("een alinea van de boom staat niet helemaal in dit stuk")
+            if _verloren_cijfers(stroom, _bezet(ws, stroom), alinea.begin, alinea.eind) is None:
+                raise _Geweigerd("een alinea van de boom staat niet helemaal in dit stuk")
+            kwijt = True
     _controleer_volgorde([stroom.alineas[a] for a in sorted(per)])
     volgnummer = {id(w): i for i, w in enumerate(eigen)}
     boven = max(t.y for a in per if stroom.alineas[a].soort != _BUITEN for t in stroom.alineas[a].tekens)
@@ -753,7 +948,7 @@ def _schrijf(laag: int, hoog: int, regels: list[_Regel], woorden: list[_Woord], 
         else:
             scheiding = "\n" if _is_item(vorig) and _is_item(tekst) else "\n\n"
         uit += (scheiding if scheiding is not None else _tussen(regels[eind], regels[begin])) + tekst
-    return uit, sorted(a for a in per if stroom.alineas[a].soort != _BUITEN)
+    return uit, sorted(a for a in per if stroom.alineas[a].soort != _BUITEN), kwijt
 
 
 def _is_item(tekst: str) -> bool:
@@ -769,29 +964,149 @@ def _tussen(a: _Regel, b: _Regel) -> str:
 # 6. De stap
 # --------------------------------------------------------------------------
 
-def _een_tekst(markdown: str, stroom: _Stroom, pagina: int | None) -> tuple[list[dict], list[tuple[str, str]]]:
+def _valse_tabellen(woorden: list[_Woord], regels: list[_Regel], stroom: _Stroom, bladen: Bladen) -> set[int]:
+    """Alinea's lopende tekst die in een tabel van de Markdown buiten hun eigen volgorde staan, terwijl de boom op die
+    pagina geen `Table` heeft en er ook geen lijnen tussen hun tekens staan (NISTIR 8062 p. 26)."""
+    met_tabel = {a.pagina for a in stroom.alineas if a.soort == "Table"}
+    per = defaultdict(list)
+    for w in woorden:
+        if w.alinea >= 0:
+            per[w.alinea].append(w)
+    uit = set()
+    for a, ws in per.items():
+        alinea = stroom.alineas[a]
+        if not _is_tekst(alinea) or alinea.pagina in met_tabel or not any(regels[w.regel].tabel for w in ws):
+            continue
+        plaatsen = [w.plaats for w in ws]
+        if plaatsen != sorted(plaatsen) and not bladen[alinea.pagina].raster(alinea.tekens):
+            uit.add(a)
+    return uit
+
+
+def _is_nootgrens(a: _Alinea, b: _Alinea, bladen: Bladen) -> bool:
+    """Staat `a` in de boom en op de pagina boven de nootlijn, en `b` eronder?"""
+    if a.pagina != b.pagina or _BUITEN in (a.soort, b.soort) or not min(t.y for t in a.tekens) > max(t.y for t in b.tekens):
+        return False
+    lijn = bladen[a.pagina].nootlijn
+    return lijn is not None and min(t.y for t in a.tekens) > lijn > max(t.y for t in b.tekens)
+
+
+def _knippen(woorden: list[_Woord], regels: list[_Regel], stroom: _Stroom, bladen: Bladen) -> dict[int, list[tuple[_Woord, _Woord]]]:
+    """{regel: [(laatste woord van de tekst, eerste woord van de noot)]}: waar een noot onder de nootlijn in de Markdown vastzit
+    aan de tekst erboven. Alleen waar de alinea van de tekst eindigt en die van de noot begint, op een nootcijfer na."""
+    bezet = None
+    uit: dict[int, list] = defaultdict(list)
+    for nr, (w, volgend) in enumerate(zip(woorden, woorden[1:])):
+        if min(w.alinea, volgend.alinea) < 0 or w.alinea == volgend.alinea or w.regel != volgend.regel or regels[w.regel].tabel:
+            continue
+        a, b = stroom.alineas[w.alinea], stroom.alineas[volgend.alinea]
+        if not _is_nootgrens(a, b, bladen):
+            continue
+        bezet = bezet or _bezet(woorden, stroom)
+        # "[132]. 7 k-anonymity" (800-188 p. 24): de 7 kreeg de plaats van de verwijzing in de tekst, maar hoort bij de noot erna,
+        # want vóór haar staat al een noot. Wat er vóór een los nootcijfer staat, beslist dus of hier de tekst eindigt.
+        k = nr - 1
+        while k >= 0 and woorden[k + 1].tekst.isdigit() and woorden[k].regel == w.regel:
+            k -= 1
+        eerder = woorden[k + 1]
+        if eerder is not w and eerder.alinea >= 0 and not _is_nootgrens(stroom.alineas[eerder.alinea], b, bladen):
+            continue
+        if any(_verloren_cijfers(stroom, bezet, x, y) is None
+               for x, y in ((w.plaats + len(w.tekst), a.eind), (b.begin, volgend.plaats))):
+            continue
+        uit[w.regel].append((w, volgend))
+    return uit
+
+
+def _knip(regel: _Regel, grenzen: list[tuple[_Woord, _Woord]]) -> str:
+    """De regel met een alineagrens tussen elk paar woorden; er verandert verder niets, behalve dat nadruk die over de grens
+    loopt daar sluit en weer opent."""
+    if not regel.heel:
+        raise _Geweigerd("een sterretje of een los teken is niet aan een woord toe te wijzen")
+    t = regel.tekst
+    for w, volgend in reversed(grenzen):
+        wit = [i for i in range(w.eind, volgend.begin) if t[i].isspace()]
+        if not wit or any(begin < volgend.begin and eind > wit[0] and begin <= wit[0] for _, _, begin, eind in regel.links):
+            raise _Geweigerd("tekst en noot staan zonder spatie, of in één link, aan elkaar")
+        stijl = regel.stijl[wit[0]]
+        t = t[:wit[0]] + _sluit(stijl) + "\n\n" + _open(stijl) + t[wit[-1] + 1:]
+    return t
+
+
+def _een_tekst(markdown: str, stroom: _Stroom, pagina: int | None, bladen: Bladen | None = None, ingrepen=INGREPEN,
+               kaders: dict | None = None) -> tuple[list[dict], list[tuple[str, str]]]:
     regels, woorden = _lees_regels(markdown)
     _lijn_uit(woorden, stroom, pagina)
+    if "woord" in ingrepen:
+        _splits_aaneen(woorden, regels, stroom, pagina)
     _voeg_alineas_samen(woorden, stroom)
     verweven = _verweven(woorden, stroom)
-    verslag, vervangingen = [], []
-    for laag, hoog, wie in _stukken(verweven, woorden, stroom):
-        item = {"pagina": stroom.alineas[min(wie)].pagina,
-                "verweven": sum(verweven[a] == "alinea" for a in wie), "koppen": sum(verweven[a] == "kop" for a in wie)}
+    vals = _valse_tabellen(woorden, regels, stroom, bladen) - set(verweven) if bladen and "tabel" in ingrepen else set()
+    verweven.update(dict.fromkeys(vals, "alinea"))
+    verslag, vervangingen, herschreven = [], [], set()
+    wacht = _stukken(verweven, woorden, stroom)
+    while wacht:
+        laag, hoog, wie = wacht.pop(0)
+        nr = stroom.alineas[min(wie)].pagina
+        gesplitst = list(dict.fromkeys(w.gesplitst for w in woorden if laag <= w.regel <= hoog and w.gesplitst))
+        oorzaken = (["kader"] if (kaders or {}).get(nr, (0,))[0] else []) + (["valse tabel"] if wie & vals else []) \
+            + (["aaneengeschreven"] if gesplitst else [])
+        item = {"pagina": nr,
+                "verweven": sum(verweven[a] == "alinea" for a in wie), "koppen": sum(verweven[a] == "kop" for a in wie),
+                **({"oorzaken": oorzaken} if oorzaken else {}), **({"gesplitst": gesplitst} if gesplitst else {})}
         oud = markdown[regels[laag].begin:regels[hoog].eind]
         try:
-            nieuw, alineas = _schrijf(laag, hoog, regels, woorden, stroom)
-            if _woorden(oud) != _woorden(nieuw) or _tekens(oud) != _tekens(nieuw):
+            nieuw, alineas, kwijt = _schrijf(laag, hoog, regels, woorden, stroom)
+            # Een gesplitst woord telt als twee; de tekens zijn ook dan gelijk.
+            if (not gesplitst and _woorden(oud) != _woorden(nieuw)) or _tekens(oud) != _tekens(nieuw):
                 raise _Geweigerd("bij het herschikken veranderen de woorden")
             if markdown.count(oud) != 1:
                 raise _Geweigerd("het stuk Markdown komt vaker voor")
         except _Geweigerd as fout:
             verslag.append({**item, "niet_vervangen": str(fout)})
+            # Met een valse tabel erbij is het stuk groter. Wat zonder die tabel wel kan, gebeurt dan nog (VWS-consultatie,
+            # p. 42).
+            if wie & vals and wie - vals:
+                wacht[:0] = _stukken({a: verweven[a] for a in wie - vals}, woorden, stroom)
             continue
         if nieuw != oud:
+            if kwijt:
+                item = {**item, "oorzaken": [*oorzaken, "nootcijfer kwijt"]}
             verslag.append({**item, "alineas": len(alineas), "woorden": sum(_woorden(oud).values())})
             vervangingen.append((oud, nieuw))
-    return verslag, vervangingen
+            herschreven |= set(range(laag, hoog + 1))
+    grenzen = _knippen(woorden, regels, stroom, bladen) if bladen and "nootlijn" in ingrepen else {}
+    for nr, paren in grenzen.items():
+        if nr in herschreven:
+            continue
+        item = {"pagina": stroom.alineas[paren[0][0].alinea].pagina, "oorzaken": ["noot vast aan de tekst"],
+                "noten_los": len(paren)}
+        oud = regels[nr].tekst
+        try:
+            nieuw = _knip(regels[nr], paren)
+            if _woorden(oud) != _woorden(nieuw) or _tekens(oud) != _tekens(nieuw):
+                raise _Geweigerd("bij het knippen veranderen de woorden")
+            if markdown.count(oud) != 1:
+                raise _Geweigerd("het stuk Markdown komt vaker voor")
+        except _Geweigerd as fout:
+            verslag.append({**item, "niet_vervangen": str(fout)})
+            continue
+        verslag.append(item)
+        vervangingen.append((oud, nieuw))
+    _meld_cijfers(verslag, woorden, stroom)
+    return sorted(verslag, key=lambda v: v["pagina"]), vervangingen
+
+
+def _meld_cijfers(verslag: list[dict], woorden: list[_Woord], stroom: _Stroom) -> None:
+    """Welke nootcijfers pdf-inspector op een geraakte pagina verloor. Zij worden niet teruggezet (besluit V6-2 van kb-plan 12)."""
+    bezet = None
+    for nr in {v["pagina"] for v in verslag if "oorzaken" in v and "niet_vervangen" not in v}:
+        bezet = bezet or _bezet(woorden, stroom)
+        weg = [stroom.tekst[a:b] for a, b in _gaten(stroom, bezet, nr)
+               if b - a < 4 and stroom.tekst[a:b].isdigit() and all(stroom.klein[a:b])
+               and stroom.alineas[stroom.van[a]].soort != _BUITEN]
+        if weg:
+            next(v for v in verslag if v["pagina"] == nr and "niet_vervangen" not in v)["ontbrekende_cijfers"] = weg
 
 
 def _tekens(markdown: str) -> Counter:
@@ -799,20 +1114,22 @@ def _tekens(markdown: str) -> Counter:
     return Counter("".join(pdf_marge._tekst(markdown).split()))
 
 
-def _bepaal(data: bytes, route: str) -> Resultaat:
+def _bepaal(data: bytes, route: str, ingrepen=INGREPEN) -> Resultaat:
     try:
         boom = lees_boom(data)
         if boom is None:
             return Resultaat(data)
         boom.lees(range(1, len(boom._paginas) + 1))
-        stroom = _Stroom(_alineas(boom))
+        bladen, kaders = Bladen(boom._paginas), {}
+        stroom = _Stroom(_alineas(boom, bladen, ingrepen, kaders))
         md = pdf_marge._markdown(data, route)
         # Zoals `files` de Markdown doorgeeft, want in die tekst wordt straks vervangen.
         delen = {nr: met_boomnoten(met_boomtabellen(zonder_tabellinks(t.strip())[0], data, route, nr), data, route, nr)
                  for nr, t in (md if isinstance(md, dict) else {None: md}).items()}
-        stukken, vervangingen = [], {}
+        stukken = [{"pagina": nr, "oorzaken": ["kader"], "niet_vervangen": reden} for nr, (_, reden) in kaders.items() if reden]
+        vervangingen = {}
         for nr, tekst in delen.items():
-            verslag, paren = _een_tekst(tekst, stroom, nr)
+            verslag, paren = _een_tekst(tekst, stroom, nr, bladen, ingrepen, kaders)
             stukken += verslag
             if paren:
                 vervangingen[nr] = paren

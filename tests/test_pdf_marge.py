@@ -298,12 +298,18 @@ def test_nistir_heel_document_de_titelpagina_houdt_haar_zin(monkeypatch):
 
 
 def test_nistir_de_marge_gaat_pas_na_de_boomvolgorde_weg():
-    """Zonder de marge vervalt de weigering op p. 9, en leest de boom daar dwars door het kader (verslag WP-135)."""
+    """Op p. 9 leest de boom zelf dwars door het kader. Tot kb WP-139 werd die pagina geweigerd, en zonder de marge verviel die
+    weigering (verslag WP-135). Nu herstelt `pdf_boomvolgorde` haar met de getekende rechthoek, met de marge er nog in."""
     data = NISTIR.read_bytes()
     na = files._convert_pdf(data)
     assert "building trustworthy systems demands the development of consistent approaches" in na
     stukken = files.leesbare_pdf(data, "document")[1]["boomvolgorde"]["stukken"]
-    assert [s.get("niet_vervangen") for s in stukken if s["pagina"] == 3] == ["een woord op deze plaats staat niet in de boom"]
+    assert [(s.get("niet_vervangen"), s["oorzaken"][0]) for s in stukken if s["pagina"] == 3] == [(None, "kader")]
+    alineas = na.split("\n")
+    i = next(i for i, a in enumerate(alineas) if a.startswith("Trustworthiness simply means worthy"))
+    assert alineas[i].endswith("mission, enterprise, or other entity. 1")
+    vorige = [a for a in alineas[:i] if a][-2]                 # ertussen staat de kop van het kader
+    assert vorige.startswith("Given concerns about how") and vorige.endswith("*system privacy* *requirement*s. 2")
 
 
 @pytest.mark.parametrize("route", pdf_marge.ROUTES)

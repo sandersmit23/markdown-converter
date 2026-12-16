@@ -95,3 +95,14 @@
   `nist-cswp-40-uittreksel.pdf`, uit de PDF zoals `files.leesbare_pdf` haar aan pdf-inspector geeft. Nagemeten dat de Markdown van alle zes
   de pagina's, per pagina gelezen, gelijk is aan die van het origineel. Als geheel gelezen verschilt alleen het niveau van drie koppen,
   want dat telt pdf-inspector over het hele document.
+
+- Vier fixtures van kb WP-139 (16 december 2026), geknipt met hetzelfde eigen script als `nist-cswp-40-uittreksel.pdf`, dus met hun boom. Per
+  pagina gelezen is de Markdown van elke pagina gelijk aan die van het origineel; als geheel gelezen verschilt alleen het niveau van een kop of
+  een samengevoegd afbreekstreepje, want dat telt pdf-inspector over het hele document. Werken van de Amerikaanse federale overheid, en niet in
+  `holdout/set.txt`. Bron en sha256 staan hierboven bij hetzelfde document.
+  - `nist-ir-8062-kaders.pdf`: p. 9, 15, 18, 19, 26, 28 en 46 van NISTIR 8062. Drie kaders waar de boom zelf doorheen leest (1, 2, 4), lopende tekst
+    als tabel (5), en een noot vast aan de laatste zin (3, 6, 7).
+  - `nist-cswp-40-kaders.pdf`: p. 10, 11 en 19 van CSWP 40. Twee vakken bovenaan (2), Figure 5 met haar bijschrift vóór de kop (3), en een pagina die haar
+    oude lezing houdt (1).
+  - `nist-sp-800-188-noten.pdf`: p. 24 van SP 800-188, en `nist-sp-800-53r5-tabel.pdf`: p. 229 van SP 800-53 Rev. 5. Tegenvoorbeelden, die niet mogen
+    veranderen. Deze twee uit de PDF zoals `files.leesbare_pdf` haar aan pdf-inspector geeft.

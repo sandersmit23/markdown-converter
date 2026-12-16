@@ -153,13 +153,15 @@ def leesbare_pdf(data: bytes, route: str) -> tuple[bytes, dict]:
       getekende lijnen (`pdf_paginatabel`, kb WP-129);
     - `boomtabel`: een tabel die hij door elkaar las, uit de structuurboom (`pdf_boomtabel`, kb WP-133);
     - `boomnoot`: een noot waarvan hij de beginletters verplaatste (`pdf_boomnoot`, kb WP-133);
-    - `boomvolgorde`: lopende tekst die hij dwars door een kader las, en een kop in stukken (`pdf_boomvolgorde`, kb WP-134).
+    - `boomvolgorde`: lopende tekst die hij dwars door een kader las, en een kop in stukken (`pdf_boomvolgorde`, kb WP-134),
+      ook als de boom zelf door het kader leest, en een noot die vastzat aan de zin erboven (`pdf_vlakken`, kb WP-139);
     - `breuken`: een breuk waarvan hij teller en noemer los in de tekst zette (`pdf_breuken`, kb WP-137). Na `boomvolgorde`,
       want zij zoekt de tekst naast de breuk zoals die op de pagina staat.
       Deze vier veranderen de bytes niet: die ingrepen gebeuren in de Markdown (`_in_de_markdown`);
     - `margerest`: de margetekst van een pagina die haar in de PDF houdt, uit de Markdown (`pdf_marge.margerest`, kb WP-135).
-      Als allerlaatste (`_zonder_margerest`), want zonder de marge zou `boomvolgorde` op p. 9 van NISTIR 8062 een goede
-      lezing vervangen door die van een boom die daar zelf dwars door een kader loopt.
+      Als allerlaatste (`_zonder_margerest`), want zonder de marge verving `boomvolgorde` op p. 9 van NISTIR 8062 een goede
+      lezing door die van een boom die daar zelf dwars door een kader loopt. Sinds WP-139 herstelt die stap ook dat kader,
+      maar zij is alleen mét de marge in de tekst gemeten.
 
     Omzetting en zijbestand gaan allebei hierlangs, zodat het verslag over dezelfde bytes gaat.
     Lui geladen, net als pdf-inspector."""
@@ -225,7 +227,7 @@ def _zonder_tabellinks(markdown: str) -> str:
 def _in_de_markdown(markdown: str, leesbaar: bytes, route: str, pagina: int | None = None) -> str:
     """Een tabel die pdf-inspector door elkaar las, een noot waarvan hij de beginletters verplaatste en tekst die hij dwars
     door een kader las, hersteld met de structuurboom van de PDF (`pdf_boomtabel` en `pdf_boomnoot`, kb WP-133;
-    `pdf_boomvolgorde`, kb WP-134), en daarna een breuk naar de plaats van haar tekens op de pagina (`pdf_breuken`, kb
+    `pdf_boomvolgorde`, kb WP-134 en WP-139), en daarna een breuk naar de plaats van haar tekens op de pagina (`pdf_breuken`, kb
     WP-137). `leesbaar` zijn de bytes die pdf-inspector las."""
     from . import pdf_boomnoot, pdf_boomtabel, pdf_boomvolgorde, pdf_breuken
 

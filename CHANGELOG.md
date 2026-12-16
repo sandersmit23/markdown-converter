@@ -3,6 +3,23 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — PDF: kaders waar de boom zelf doorheen leest, en noten vast aan een zin (kb WP-139)
+
+In NISTIR 8062 (p. 9, 15 en 19) leest ook de structuurboom regel voor regel door een kader heen, dus `pdf_boomvolgorde` weigerde. Op p. 26 stonden
+twee alinea's in een tabel, op p. 18, 28 en 46 hing een voetnoot midden in de laatste zin, en in NIST CSWP 40 (p. 11 en 19) stonden een
+kader en een figuur door de zinnen. Alles stil: de woorden waren er allemaal.
+
+- **`mdconv/sources/pdf_vlakken.py`** (nieuw): leest van een pagina de getekende kaders en de lijn boven de noten, en bouwt de alinea's langs een
+  kader op uit hun regels, per vlak. Het kader komt na de hele alinea waar het naast begint.
+- **`pdf_boomvolgorde`**: vijf ingrepen, elk apart uit te zetten: kader, aaneengeschreven woord, valse tabel, bijschrift en nootlijn. De tekens
+  blijven dezelfde in dezelfde aantallen, en wat niet op één manier kan, houdt de oude lezing, met de reden. Een nootcijfer dat pdf-inspector
+  verloor, komt niet terug maar staat in `extra.boomvolgorde` onder `ontbrekende_cijfers`.
+- Over de 53 PDF's van de kennisbank, beide routes: 36 gelijk (ook het zijbestand, en SP 800-226 hoort daarbij), 17 anders. Buiten NISTIR 8062 en CSWP 40
+  komt er in 14 alleen een alineagrens bij tussen tekst en noot; in één VWS-consultatie wordt ook op p. 12 een valse tabel weer tekst.
+- Niet hersteld: CSWP 40 p. 10, waar "2." in de PDF uit twee stukken bestaat.
+- Tests: 1115 (75 in `tests/test_pdf_vlakken.py`, nieuw). `test_nistir_de_marge_gaat_pas_na_de_boomvolgorde_weg` verwachtte dat p. 9 geweigerd werd, en toetst
+  nu dat de pagina goed is. Fixtures: twaalf pagina's uit vier PDF's, met hun boom.
+
 ## 16 december 2026 — Een vergelijking over alle PDF's zonder dubbel werk (kb WP-138)
 
 - **`meetlat/pdf_vergelijk.py`** (nieuw): de PDF-route van een git-ref tegen de werkboom, over een map PDF's en in beide routes. De oude kant
