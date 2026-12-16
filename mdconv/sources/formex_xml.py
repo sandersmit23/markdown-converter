@@ -511,6 +511,12 @@ def _zonder_instructies(root) -> None:
             ouder.remove(kind)
 
 
+def _heeft_beeldtekst(incl) -> bool:
+    """Of een afbeelding eigen tekst meedraagt (`IMG.CNT`, het formulier of de grafiek als tekst)."""
+    inhoud = incl.find("IMG.CNT")
+    return inhoud is not None and bool(ws(" ".join(inhoud.itertext())))
+
+
 def _plat_bron(el) -> str:
     """Platte zichtbare tekst, los van de omzetter die de Markdown bouwt."""
     if el.tag in METADATA:
@@ -1853,6 +1859,11 @@ class FormexOmzetter:
                 # geadresseerde zo onder de datum (`PL.DATE/P/ADDR.S`). Het blok is
                 # dan de alinea; met tekst ernaast blijft het een weigering.
                 self.inhoud(el[0], basis, teller, prefix, lid_anker, geankerd)
+            elif (beeld := self._beeldtekst_in(el)) is not None:
+                if isinstance(prefix, list) and prefix[0]:
+                    # Waar het lidnummer en zijn eenheid dan horen, is niet gemeten.
+                    raise _xml_fout("een lid dat met een afbeelding met tekst (IMG.CNT) begint, is niet gemeten")
+                self.beeldtekst(*beeld)
             elif (el.find("LIST") is not None or el.find("TBL") is not None or el.find("DLIST") is not None
                   or el.find(GESCHRAPT) is not None or any(c.tag in ANNOTATIES for c in el)
                   or el.find("GR.SEQ") is not None):
@@ -2096,7 +2107,7 @@ class FormexOmzetter:
         if naam not in self.afbeeldingen:
             raise _xml_fout(f"de tekst roept afbeelding {naam or '?'} aan, maar de handeling noemt haar niet")
         inhoud = incl.find("IMG.CNT")
-        met_tekst = inhoud is not None and bool(ws(" ".join(inhoud.itertext())))
+        met_tekst = _heeft_beeldtekst(incl)
         bijschrift = incl.find("CAPTION")
         # Het bijschrift is brontekst bij het beeld en komt op zijn plek: in een
         # tabelcel wordt het de celtekst, als los blok een eigen alinea.
@@ -2107,12 +2118,47 @@ class FormexOmzetter:
         if met_tekst:
             # IMG.CNT is de tekst van het beeld (een formulier van Brussel I bis,
             # van de beschermingsbevelrichtlijn 2011/99). Die is brontekst en
-            # komt als alinea's mee, zonder eenheden: het is een formulier.
+            # komt als alinea's mee, zonder eenheden: het is een formulier. Een `P` met
+            # alleen het beeld komt hier ook als blok (`_beeldtekst_in`, kb WP-142).
             if not blok:
                 raise _xml_fout("een afbeelding met tekst (IMG.CNT) midden in een zin is niet gemeten")
             for kind in inhoud:
                 self.inhoud(kind, basis="", teller={"lijsten": 0})
         return onderschrift
+
+    @staticmethod
+    def _beeldtekst_in(p) -> tuple[ET.Element, str] | None:
+        """De afbeelding met eigen tekst (`IMG.CNT`) die de enige inhoud van een `P` is, met het leesteken erachter.
+
+        Zo'n `P` is een omhulsel van het beeld: het formulier van ECRIS-TCN (32019R0816, als
+        enige inhoud van de bijlage), twee grafieken in een overweging van het besluit over
+        Drax (32017D1494, in een groep) en een schema in 32019R0627. Tot kb WP-142 las de
+        omzetter de tekst van een beeld alleen zonder `P` eromheen, en weigerde hij deze
+        (M21, in drie campagnes van de kennisbank telkens één handeling). Staat er een woord
+        of een teken vóór het beeld, een woord erachter, of een tweede element in de `P`, dan
+        staat het beeld echt in een zin: None, en `afbeelding()` weigert zoals altijd, want
+        waar zijn tekst dan hoort, is niet gemeten. Een beeld zonder eigen tekst geeft ook
+        None: dat leest `inline()` al.
+        """
+        if len(p) != 1 or p[0].tag != "INCL.ELEMENT" or ws(p.text or ""):
+            return None
+        if (p[0].get("TYPE") or "").upper() != AFBEELDINGSTYPE or not _heeft_beeldtekst(p[0]):
+            return None
+        staart = ws(p[0].tail or "")
+        return None if re.search(r"\w", staart) else (p[0], staart)
+
+    def beeldtekst(self, incl, staart: str) -> None:
+        """De tekst van zo'n beeld als los blok; een leesteken erachter blijft aan de laatste alinea."""
+        blokken = self.u.blokken
+        eerste = len(blokken)
+        bijschrift = self.afbeelding(incl, blok=True)
+        if bijschrift:
+            self.u.blok(bijschrift)
+        if staart:
+            if eerste < len(blokken) and not blokken[-1].startswith("|"):
+                blokken[-1] += staart
+            else:
+                self.u.blok(staart)
 
     def let_op_aaneen(self, el, stuk: str, ervoor: str, erna: str) -> None:
         """Onthoud een datum, getal of link die zonder spatie aan een woord vastzit (`2016betreffende`)."""
@@ -2272,6 +2318,10 @@ class FormexOmzetter:
                 verboden = next((k.tag for k in kind if k.tag in GEEN_BLOKTEKST), None)
                 if verboden:
                     self.u.markeer_onbekend(f"blok-in-alinea:{verboden}")
+                    continue
+                beeld = self._beeldtekst_in(kind)
+                if beeld is not None:
+                    self.beeldtekst(*beeld)
                     continue
                 tekst = ws(self.inline(kind))
                 if tekst:

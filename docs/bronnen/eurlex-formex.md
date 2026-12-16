@@ -123,8 +123,16 @@ architectuur en verwijst hiernaartoe.
   aankruisvakje als lijstteken) wordt niet overgenomen maar wel vastgelegd, zoals bij de
   rechtspraakroute: een waarschuwing en `Herkomst.extra["afbeeldingen_weggelaten"]`. Draagt ze
   haar tekst mee (`IMG.CNT`, de certificaten van Brussel I bis), dan komt die tekst als alinea's
-  mee, zonder eenheden. Een ander afbeeldingstype, een afbeelding die niet in de zip zit, en een
-  `IMG.CNT` midden in een zin blijven een weigering; een `FORMULA` in `IMG.CNT` ook.
+  mee, zonder eenheden. Dat geldt sinds kb WP-142 (16 december 2026, M21) ook voor een `P` die
+  alleen zo'n beeld bevat, eventueel met witruimte of met een leesteken erachter
+  (`_beeldtekst_in()`): het formulier van ECRIS-TCN (32019R0816), de twee grafieken in een
+  overweging van het besluit over Drax (32017D1494) en een schema in 32019R0627. Zulke `P`'s
+  geven dezelfde Markdown als het beeld zonder `P`. Een ander afbeeldingstype, een afbeelding die
+  niet in de zip zit, en een `IMG.CNT` midden in een zin (een teken of woord ervóór, een woord
+  erachter, een tweede element, of een alinea die zelf inline wordt gelezen, zoals de eerste `P`
+  van een onderdeel) blijven een weigering; een `FORMULA` in `IMG.CNT` ook, en een lid dat met
+  het beeld begint. De fixture `tests/fixtures/formex/beeldtekst-in-alinea.{xml,md}` is byte voor
+  byte die van de kennisbank.
   Een **geciteerde afdeling, definitielijst of bijlageonderdeel** (`DIVISION`, `DLIST` of `GR.SEQ`
   binnen `QUOT.S`, in de bron vrijwel altijd als `<P><QUOT.S>…</QUOT.S></P>` naast de TXT van een
   wijzigingspunt) loopt inline door, net als een geciteerd artikel. eIDAS 2 (32024R1183) voegt zo

@@ -2777,6 +2777,93 @@ def test_een_datum_en_een_link_aaneen_geven_elk_hun_eigen_melding():
         "de omzetter neemt dat ongewijzigd over."]
 
 
+# ------------------------------------------------------------------ een afbeelding met tekst als enige inhoud van een P
+# Besluit 11.4 van plan 11 van de kennisbank (kb WP-142, 16 december 2026, M21): een `P` die alleen een
+# afbeelding met eigen tekst (`IMG.CNT`) bevat, is het losse blok dat de omzetter al las. De vorm komt uit
+# 32019R0816 (ECRIS-TCN), 32017D1494 (Drax) en 32019R0627; een beeld echt midden in een zin blijft een weigering.
+
+BEELD_P = (b'<P><INCL.ELEMENT CONTENT="FORM" FILEREF="L_202609142NL.000101.form1.tif" TYPE="TIFF">')
+BEELD_P_EIND = b"handtekening en stempel:</P></IMG.CNT></INCL.ELEMENT></P>"
+
+
+def _beeld_zip(xml: bytes) -> bytes:
+    """De kb-fixture als Cellar-zip, zoals `_blok_zip`, met het nummer 2026/9142."""
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr("L_202609142NL.doc.fmx.xml", BLOK_MANIFEST.replace(b"9115", b"9142"))
+        archive.writestr("L_202609142NL.000101.fmx.xml", xml)
+        for naam in sorted(set(re.findall(rb'FILEREF="([^"]+\.tif)"', xml))):
+            archive.writestr(naam.decode(), b"")
+    return stream.getvalue()
+
+
+def _beeld_fixture() -> bytes:
+    return (FIXTURE_FORMEX / "beeldtekst-in-alinea.xml").read_bytes()
+
+
+def test_een_p_met_alleen_een_beeld_met_tekst_schrijft_de_kb_fixture_byte_voor_byte():
+    """kb `md-clean-core/tests/fixtures/formex-beeldtekst-in-alinea/`: een figuur in een overweging, een formulier
+    als hele bijlage, een schema in een bijlageonderdeel, en het losse blok dat al werkte."""
+    markdown, eenheden, onbekend, extra = formex_xml.omzetten(_beeld_zip(_beeld_fixture()))
+    assert markdown == (FIXTURE_FORMEX / "beeldtekst-in-alinea.md").read_text(encoding="utf-8")
+    assert onbekend == {}
+    # Geen eenheid op een regel beeldtekst: precies de ankers van de planner van de kennisbank.
+    assert [e.anker for e in eenheden if e.anker] == [
+        "rec-1", "rec-2", "art-1", "art-1-1", "art-1-2", "art-2", "annex-1", "annex-2", "annex-2-a", "annex-2-a-1",
+        "annex-2-a-2", "annex-2-b", "annex-3"]
+    assert [(b["fileref"].split(".")[1], b["tekst_overgenomen"]) for b in extra["metadata"]["afbeeldingen_weggelaten"]] == [
+        ("000101", True)] * 4
+
+
+def test_de_p_om_het_beeld_verandert_niets_aan_het_losse_blok():
+    """Met en zonder `P` om het beeld dezelfde Markdown: er verschuift geen woord."""
+    zonder_p = re.sub(rb"<P>\s*(<INCL\.ELEMENT .*?</INCL\.ELEMENT>)\s*</P>", rb"\1", _beeld_fixture(), flags=re.S)
+    assert zonder_p != _beeld_fixture()
+    assert formex_xml.omzetten(_beeld_zip(zonder_p))[0] == formex_xml.omzetten(_beeld_zip(_beeld_fixture()))[0]
+
+
+def test_een_leesteken_achter_het_beeld_blijft_aan_de_laatste_alinea():
+    """Besluit 11.4 noemt een leesteken naast het beeld; gemeten is het niet (0 van de 4 bronnen)."""
+    xml = _blok(BEELD_P_EIND, BEELD_P_EIND.replace(b"</INCL.ELEMENT></P>", b"</INCL.ELEMENT> .</P>"), _beeld_fixture())
+    assert "\n\n(Elektronische) handtekening en stempel:.\n" in formex_xml.omzetten(_beeld_zip(xml))[0]
+
+
+@pytest.mark.parametrize("oud, nieuw", [
+    # Een woord ervóór, een woord erachter, en allebei: het beeld staat in een zin.
+    (BEELD_P, BEELD_P.replace(b"<P>", b"<P>Zie ")),
+    (BEELD_P_EIND, BEELD_P_EIND.replace(b"</INCL.ELEMENT>", b"</INCL.ELEMENT> hierboven")),
+    # Een teken ervóór kan een opsommingsteken zijn; niet gemeten.
+    (BEELD_P, BEELD_P.replace(b"<P>", "<P>— ".encode())),
+    # Een tweede element in de P.
+    (BEELD_P_EIND, BEELD_P_EIND.replace(b"</INCL.ELEMENT>", b'</INCL.ELEMENT><HT TYPE="BOLD">noot</HT>')),
+    # Dezelfde zin in een figuur in een overweging (`blok_in_alinea`).
+    (b'</STI></TITLE><P><INCL.ELEMENT CONTENT="OTHER"', b'</STI></TITLE><P>Zie <INCL.ELEMENT CONTENT="OTHER"'),
+    # Een alinea die zelf inline is: een P waarvan een streepjesitem bestaat.
+    (b"<ALINEA>Dit besluit is gericht tot het Koninkrijk Belgi\xc3\xab.</ALINEA>",
+     b'<ALINEA><P>Gericht tot:</P><LIST TYPE="DASH"><ITEM><P><INCL.ELEMENT FILEREF="L_202609142NL.000101.form1.tif" '
+     b'TYPE="TIFF"><IMG.CNT><P>Belgi\xc3\xab</P></IMG.CNT></INCL.ELEMENT></P></ITEM></LIST></ALINEA>'),
+])
+def test_een_beeld_met_tekst_midden_in_een_zin_blijft_dezelfde_weigering(oud, nieuw):
+    with pytest.raises(ConversionError, match=re.escape("een afbeelding met tekst (IMG.CNT) midden in een zin")):
+        formex_xml.omzetten(_beeld_zip(_blok(oud, nieuw, _beeld_fixture())))
+
+
+def test_een_lid_dat_met_een_beeld_met_tekst_begint_weigert():
+    """Anders kwam het lidnummer ónder de beeldtekst te staan."""
+    xml = _blok(b"<ALINEA>De opstelling van bijlage II is verplicht.</ALINEA>",
+                b'<ALINEA><P><INCL.ELEMENT FILEREF="L_202609142NL.000101.form1.tif" TYPE="TIFF"><IMG.CNT><P>Schema</P>'
+                b"</IMG.CNT></INCL.ELEMENT></P><P>Deze opstelling is verplicht.</P></ALINEA>", _beeld_fixture())
+    with pytest.raises(ConversionError, match=re.escape("een lid dat met een afbeelding met tekst (IMG.CNT) begint")):
+        formex_xml.omzetten(_beeld_zip(xml))
+
+
+def test_een_formule_in_de_tekst_van_een_beeld_blijft_geweigerd():
+    """32005L0066 heeft deze vorm met een `FORMULA` in `IMG.CNT` (besluit 11.5: een formule wordt niet omgezet)."""
+    xml = _blok(b"<P>Vlotter</P>", b"<P>Vlotter <FORMULA><EXPR>V</EXPR></FORMULA></P>", _beeld_fixture())
+    with pytest.raises(ConversionError, match="FORMULA"):
+        formex_xml.omzetten(_beeld_zip(xml))
+
+
 # ------------------------------------------------------------------ kb WP-120: B2 en B3
 
 def test_een_leesteken_vooraan_de_nadruk_staat_buiten_de_markering():

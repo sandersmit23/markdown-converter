@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — Formex: een afbeelding met tekst als enige inhoud van een alinea (kb WP-142)
+
+`<P><INCL.ELEMENT TYPE="TIFF"><IMG.CNT>…</IMG.CNT></INCL.ELEMENT></P>` gaf "een afbeelding met tekst (IMG.CNT) midden in een zin is niet
+gemeten", en dat hield in drie campagnes van de kennisbank telkens een handeling tegen (M21). Het beeld staat daar niet in een zin: de `P`
+is er alleen een omhulsel van.
+
+- **`formex_xml._beeldtekst_in()` en `beeldtekst()`** (nieuw): zo'n `P` is het losse blok dat de omzetter al las, in een gewone alinea en in
+  een figuur in een overweging (`blok_in_alinea()`). Een leesteken achter het beeld blijft aan de laatste alinea.
+- Blijft een weigering, met dezelfde melding: tekst ervóór, een woord erachter, een tweede element in de `P`. Nieuw is de melding voor een lid
+  dat met zo'n beeld begint.
+- Getuigen: 32019R0816 (ook de geconsolideerde versie van 3 augustus 2021) en 32017D1494 komen nu door. Over de bewaarde Formex-bronnen van
+  de kennisbank en de meetlat is de uitvoer gelijk; 32019R0627 en 32005L0066 hebben de vorm ook, maar weigeren op `FORMULA`.
+- Tests: 11 nieuw in `tests/test_formex_source.py`. Fixture: `beeldtekst-in-alinea.{xml,md}`.
+
 ## 16 december 2026 — PDF: kaders waar de boom zelf doorheen leest, en noten vast aan een zin (kb WP-139)
 
 In NISTIR 8062 (p. 9, 15 en 19) leest ook de structuurboom regel voor regel door een kader heen, dus `pdf_boomvolgorde` weigerde. Op p. 26 stonden

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ACT>
+<BIB.INSTANCE><DOCUMENT.REF FILE="L_202609142NL.doc.fmx.xml"><COLL>L</COLL><NO.DOC FORMAT="YN" TYPE="OJ"><YEAR>2026</YEAR><NO.CURRENT>9142</NO.CURRENT></NO.DOC><LG.OJ>NL</LG.OJ><PAGE.FIRST>1</PAGE.FIRST><PAGE.SEQ>1</PAGE.SEQ><VOLUME.REF>01</VOLUME.REF></DOCUMENT.REF><DATE ISO="20261216">20261216</DATE><LG.DOC>NL</LG.DOC><NO.SEQ>0001</NO.SEQ><PAGE.FIRST>1</PAGE.FIRST><PAGE.SEQ>1</PAGE.SEQ><PAGE.LAST>4</PAGE.LAST><PAGE.TOTAL>4</PAGE.TOTAL><NO.DOC FORMAT="YN" TYPE="OJ"><YEAR>2026</YEAR><NO.CURRENT>9142</NO.CURRENT></NO.DOC><INCLUSIONS><INCL.ELEMENT CONTENT="OTHER" FILEREF="L_202609142NL.000101.fig1.tif" TYPE="TIFF"/><INCL.ELEMENT CONTENT="FORM" FILEREF="L_202609142NL.000101.form1.tif" TYPE="TIFF"/><INCL.ELEMENT CONTENT="OTHER" FILEREF="L_202609142NL.000101.fig2.tif" TYPE="TIFF"/><INCL.ELEMENT CONTENT="FORM" FILEREF="L_202609142NL.000101.form2.tif" TYPE="TIFF"/></INCLUSIONS></BIB.INSTANCE>
+<TITLE><TI><P><HT TYPE="UC">Besluit (EU) 2026/9142 van de Commissie</HT></P><P>van <DATE ISO="20261216">16 december 2026</DATE></P><P>betreffende een proefregeling voor het meten van getijden</P></TI></TITLE>
+<PREAMBLE><PREAMBLE.INIT><P>DE EUROPESE COMMISSIE,</P></PREAMBLE.INIT><GR.VISA><VISA>Gezien het Verdrag betreffende de werking van de Europese Unie,</VISA></GR.VISA><GR.CONSID><GR.CONSID.INIT>Overwegende hetgeen volgt:</GR.CONSID.INIT>
+<CONSID><NP><NO.P>(1)</NO.P><TXT>De waterstand stijgt. In figuur 1 staat de verwachte stand per kust.</TXT><P><GR.SEQ LEVEL="1"><TITLE><TI><P><HT TYPE="ITALIC">Figuur 1</HT></P></TI><STI><P><HT TYPE="BOLD">Verwachte waterstand (in centimeter)</HT></P></STI></TITLE><P><INCL.ELEMENT CONTENT="OTHER" FILEREF="L_202609142NL.000101.fig1.tif" TYPE="TIFF"><IMG.CNT><P>Noordkust</P><P>Westkust — vloed</P><P>Westkust — eb</P></IMG.CNT></INCL.ELEMENT></P></GR.SEQ></P></NP></CONSID>
+<CONSID><NP><NO.P>(2)</NO.P><TXT>De meting volgt een vast formulier.</TXT></NP></CONSID>
+</GR.CONSID><PREAMBLE.FINAL><P>HEEFT HET VOLGENDE BESLUIT VASTGESTELD:</P></PREAMBLE.FINAL></PREAMBLE>
+<ENACTING.TERMS>
+<ARTICLE IDENTIFIER="001"><TI.ART>Artikel 1</TI.ART><STI.ART>Verzoek</STI.ART>
+<PARAG IDENTIFIER="001.001"><NO.PARAG>1.</NO.PARAG><ALINEA>Een verzoek om gegevens gaat met het formulier van bijlage I.</ALINEA></PARAG>
+<PARAG IDENTIFIER="001.002"><NO.PARAG>2.</NO.PARAG><ALINEA>De opstelling van bijlage II is verplicht.</ALINEA></PARAG>
+</ARTICLE>
+<ARTICLE IDENTIFIER="002"><TI.ART>Artikel 2</TI.ART><STI.ART>Adressaat</STI.ART>
+<ALINEA>Dit besluit is gericht tot het Koninkrijk België.</ALINEA>
+</ARTICLE>
+</ENACTING.TERMS>
+<FINAL><SIGNATURE><PL.DATE><P>Gedaan te Brussel, <DATE ISO="20261216">16 december 2026</DATE>.</P></PL.DATE><SIGNATORY><P><HT TYPE="ITALIC">Voor de Commissie</HT></P><P>A. <HT TYPE="UC">Proef</HT></P><P><HT TYPE="ITALIC">Lid van de Commissie</HT></P></SIGNATORY></SIGNATURE></FINAL>
+<ANNEX><TITLE><TI><P>BIJLAGE I</P></TI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><TITLE><TI><P><HT TYPE="BOLD">STANDAARDFORMULIER VOOR EEN VERZOEK OM MEETGEGEVENS</HT></P></TI></TITLE><P><INCL.ELEMENT CONTENT="FORM" FILEREF="L_202609142NL.000101.form1.tif" TYPE="TIFF"><IMG.CNT><P>Dit formulier gaat naar getijden@meetdienst.example</P><P>Verzoekende staat:</P><P>Naam van de persoon:</P><P>(Elektronische) handtekening en stempel:</P></IMG.CNT></INCL.ELEMENT></P></GR.SEQ></CONTENTS></ANNEX>
+<ANNEX><TITLE><TI><P>BIJLAGE II</P></TI><STI><P>Opstelling van de peilbuis</P></STI></TITLE><CONTENTS><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>A.</NO.P><TXT><HT TYPE="BOLD">Opstelling</HT></TXT></NP></TI></TITLE><NP><NO.P>1.</NO.P><TXT>De peilbuis staat rechtop.</TXT></NP><NP><NO.P>2.</NO.P><TXT>De peilbuis is geijkt.</TXT></NP></GR.SEQ><GR.SEQ LEVEL="1"><TITLE><TI><NP><NO.P>B.</NO.P><TXT><HT TYPE="BOLD">Schema van de opstelling</HT></TXT></NP></TI></TITLE><P>
+<INCL.ELEMENT CONTENT="OTHER" FILEREF="L_202609142NL.000101.fig2.tif" TYPE="TIFF"><IMG.CNT><P>Peilbuis</P><P>Vlotter</P><P>(met kalibratie)</P></IMG.CNT></INCL.ELEMENT>
+</P><P>De vlotter beweegt vrij.</P></GR.SEQ></CONTENTS></ANNEX>
+<ANNEX><TITLE><TI><P>BIJLAGE III</P></TI><STI><P>Verklaring van de meetdienst</P></STI></TITLE><CONTENTS><INCL.ELEMENT CONTENT="FORM" FILEREF="L_202609142NL.000101.form2.tif" TYPE="TIFF"><IMG.CNT><P>De meetdienst verklaart dat de gegevens volledig zijn.</P><P>Plaats en datum:</P></IMG.CNT></INCL.ELEMENT></CONTENTS></ANNEX>
+</ACT>

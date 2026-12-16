@@ -15,3 +15,8 @@ elke TIFF die het onderdeel in `BIB.INSTANCE/INCLUSIONS` declareert.
   figuur in een `P` van een bijlage naast een gewone groep; als negatief een omhulsel-`P` met een definitielijst
   met ankers en een groep en definitielijst in een citaat; en een noot met een `LINK` zonder witruimte achter een
   woord, naast een noot in de gewone vorm `ELI: <LINK>`.
+- `beeldtekst-in-alinea.xml` en `beeldtekst-in-alinea.md` zijn `md-clean-core/tests/fixtures/formex-beeldtekst-in-alinea/bron.xml`
+  en `raw.md` (kb WP-142, 16 december 2026): eigen tekst (een verzonnen besluit 2026/9142) naar de vorm van de weigering "een
+  afbeelding met tekst (IMG.CNT) midden in een zin" (M21, besluit 11.4 van haar plan 11). Een figuur in een groep in de `P` van een
+  overweging (32017D1494), een formulier als enige inhoud van een bijlage (32019R0816), een schema in een bijlageonderdeel met een
+  alinea erna (32019R0627), en het beeld als los blok, dat al werkte. Het manifest heet hier `L_202609142NL.doc.fmx.xml`.
