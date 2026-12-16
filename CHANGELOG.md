@@ -3,6 +3,23 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — Superscript, index, margetekst en lijsttypen in een Kamerstuk (kb WP-150)
+
+Een brief met `CO2` of `m²` werd geweigerd, net als elke voorhangbrief en de memorie bij een begroting. Een census over 24 verse stukken
+besliste wat er gebouwd werd: alleen wat in twee of meer stukken staat.
+
+- **`<sup>x</sup>` wordt `^x^` en `<inf>x</inf>` kale tekst** (`m^2^`, `CO2`), ook in een kop, een cel en een noot. De zelfcontrole ziet de
+  caret als woordgrens, dus `10<sup>6</sup>` als 106 is een weigering. Een `inf` na een cijfer of met een rekenteken weigert, net als een
+  `sup` direct na een blokhaak. Een cijfer in superscript na een leesteken, zonder noot in de bron, geeft een waarschuwing en
+  `nootcijfers_zonder_noot` in het zijbestand.
+- **`<margetekst>`** (`Ontvangen ter Griffie op …`) is een alinea; **een lijst van elk type** komt door als elk item zijn eigen `li.nr` heeft.
+- **Een oud schema** (`kamerwrk` en vier andere wortels) weigert met die reden. De andere meldingen zijn niet veranderd.
+- **`sources/op_kamerstuk.py`** (nieuw): de lezer van één `<kamerstuk>`, verhuisd uit `officiele_bekendmakingen.py`.
+- Wat al doorkwam verandert niet: 47 van 47 bewaarde bronnen geven dezelfde raw en hetzelfde zijbestand. Van de 24 getuigen kwamen er 5 door,
+  nu 20.
+- Tests: `tests/test_op_kamerstuk.py` (nieuw). In `test_officiele_bekendmakingen.py` zijn twee weigeringen bewust vervangen door een die blijft:
+  een index na een cijfer, en een lijstitem zonder `li.nr`.
+
 ## 16 december 2026 — Voorstellijsten van officiële publicaties (kb WP-149 deel B)
 
 Wie een wetsvoorstel met al zijn stukken in de kennisbank wilde, moest elk id zelf opzoeken, en miste dan makkelijk een bijlage, een

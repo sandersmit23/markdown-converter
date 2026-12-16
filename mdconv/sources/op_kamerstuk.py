@@ -29,6 +29,14 @@ def _woorden(tekst: str) -> list[str]:
 _MARKER = re.compile(r"\[\^[^\]]+\]:?")
 _STREEP = {"–", "-", "—", "•"}
 
+# Tekens die in XML niet mogen voorkomen, dus nooit brontekst: `_ruw()` zet ze vóór een index en een superscript, zodat
+# `inline()` ziet wat ervoor staat, ook als daar een `nadruk` tussen zit. Ze komen niet in de uitvoer.
+_INDEX, _MACHT = "\x00", "\x01"
+# Een index is een letter, een cijfer of een woord, of een getal met een decimaal (`PM<inf>2.5</inf>`, kst-36649-C). Een
+# rekenteken of een spatie niet: `Ca<inf>+3</inf>` kaal aan het woord is andere tekst.
+_INDEXVORM = re.compile(r"[^\W_]+(?:[.,]\d+)?")
+_NA_LEESTEKEN = re.compile(rf"[.,;:!?)»”’]\s*{_MACHT}\^\d+\^")
+
 
 class _Lezer:
     def __init__(self) -> None:
@@ -39,6 +47,7 @@ class _Lezer:
         self.gebruikt: list[str] = []
         self.koppen = self.lijstitems = self.tabellen = self.bijlagen = 0
         self.opmaak = self.extrefs = 0
+        self.machten = self.indexen = self.nootcijfers = 0
         self.tabelnr = 0
         self.afbeeldingen: list[dict] = []
         self.gegenereerd: Counter = Counter()
@@ -48,7 +57,39 @@ class _Lezer:
     def inline(self, el, *, eenregelig: bool = True) -> str:
         """De tekst van een element als blok, met `[^n]` op de plek van elke noot."""
         tekst = " ".join(self._ruw(el).split())
+        if _INDEX in tekst:
+            if re.search(rf"\d{_INDEX}\d", tekst):
+                raise ConversionError("Een `inf` met een cijfer direct na een cijfer (inf): kaal aaneen wordt dat een ander "
+                                      "getal; omzetting geweigerd.")
+            tekst = tekst.replace(_INDEX, "")
+        if _MACHT in tekst:
+            if f"[{_MACHT}" in tekst:
+                # `[^1^]` leest als een nootmarker, ook in de zelfcontrole, en dan verdwijnt het cijfer stil.
+                raise ConversionError("Een `sup` direct na een blokhaak (sup) leest als een nootmarker; omzetting geweigerd.")
+            self.nootcijfers += len(_NA_LEESTEKEN.findall(tekst))
+            tekst = tekst.replace(_MACHT, "")
         return tekst
+
+    def _hoog_laag(self, el, naam: str) -> str:
+        """`<sup>2</sup>` als `^2^` en `<inf>2</inf>` als kale tekst (besluit 9.16 van kb-plan 9, kb WP-150).
+
+        `m<sup>2</sup>` is `m^2^` en `10<sup>6</sup>` geen 106. Of het cijfer een macht is of een nootcijfer zonder noot,
+        wordt niet geraden: beide worden `^n^`, en na een leesteken telt het als nootcijfer (zie de waarschuwing).
+        """
+        tekst = el.text or ""
+        if len(el) or "^" in tekst:
+            raise ConversionError(f"Een `{naam}` met een element of een caret erin ({naam}); omzetting geweigerd.")
+        self.opmaak += 1
+        if naam == "inf":
+            if not _INDEXVORM.fullmatch(tekst):
+                raise ConversionError(f"Een `inf` die geen index is (inf: {tekst!r}); omzetting geweigerd.")
+            self.indexen += 1
+            return _INDEX + tekst
+        self.machten += 1
+        # Witruimte aan de rand hoort bij de zin: `<sup>, </sup>` tussen twee noten (kst-27879-113).
+        kern = tekst.strip()
+        voor = tekst[:len(tekst) - len(tekst.lstrip())]
+        return f"{voor}{_MACHT}^{kern}^{tekst[len(voor) + len(kern):]}"
 
     def _ruw(self, el) -> str:
         delen = [el.text or ""]
@@ -99,10 +140,10 @@ class _Lezer:
                 delen.append(" " + self._ruw(kind) + " ")
             elif naam in ("sup", "inf") and not len(kind) and not (kind.text or "").strip():
                 # Een lege `<sup/>` vóór de tekst van een noot (twee noten van kst-36531-3, de
-                # memorie van toelichting bij de uitvoering van de DSA) draagt geen teken. Een
-                # `sup` of `inf` mét tekst (een macht, een index) is niet gemeten en blijft een
-                # weigering: of `m2` een macht of een nootmarker is, wordt niet geraden (T6-F3).
+                # memorie van toelichting bij de uitvoering van de DSA) draagt geen teken.
                 pass
+            elif naam in ("sup", "inf"):
+                delen.append(self._hoog_laag(kind, naam))
             elif naam.startswith("?") or naam == "?":
                 pass
             else:
@@ -142,6 +183,8 @@ class _Lezer:
                 # verslag in test 6 (4 van 4, T6-F5). Een gewone regel: de datum is tekst, en een
                 # kop zou het profiel een anker laten uitdelen voor iets dat geen sectie is.
                 self.uit.blok(self.inline(kind))
+            elif naam == "margetekst":
+                self.margetekst(kind)
             elif naam == "plaatje":
                 self.plaatje(kind)
             elif naam == "kop":
@@ -175,6 +218,16 @@ class _Lezer:
         rest = _Ouder(el, kop)
         self.lees(rest, diepte)
 
+    def margetekst(self, el) -> None:
+        """`<margetekst rol="termijn"><al>Ontvangen ter Griffie op …</al></margetekst>` onder de stuktitel van een voorhangbrief
+        (T8-F3; vier getuigen in kb WP-150, dertien keer met precies één `al`): een gewone alinea, zoals `datumtekst`."""
+        vreemd = [_kort(k) for k in el if _kort(k) != "al"]
+        if vreemd or (el.text or "").strip() or any((k.tail or "").strip() for k in el):
+            raise ConversionError(f"Een margetekst met iets anders dan alinea's (margetekst: {vreemd or 'losse tekst'}); "
+                                  "omzetting geweigerd.")
+        for al in el:
+            self.uit.blok(self.inline(al))
+
     def plaatje(self, el) -> None:
         """Een afbeelding (`<plaatje><illustratie naam="kst-36825-3-001.png"/>`, een processchema
         in kst-36825-3): niet overnemen, wel vastleggen; een bijschrift is tekst.
@@ -198,10 +251,15 @@ class _Lezer:
                 raise ConversionError(f"Onverwacht element in een afbeelding ({naam}).")
 
     def lijst(self, lijst, niveau: int = 0) -> None:
-        if lijst.get("type") != "expliciet":
+        # `expliciet` zegt dat elk teken in de bron staat. Een begrotingsmemorie noemt het soort teken (`1`, `ndash`, `A`;
+        # drie getuigen in kb WP-150) en heeft het toch in elke `li.nr`. Ontbreekt het daar, dan zegt alleen het type welk
+        # teken er hoort, en dat wordt niet geraden.
+        if lijst.get("type") != "expliciet" and any(
+                not any(_kort(d) == "li.nr" and "".join(d.itertext()).strip() for d in item)
+                for item in lijst if _kort(item) == "li"):
             raise ConversionError(
-                f"Een lijst van type {lijst.get('type')!r}; alleen `expliciet` is gemeten en dan "
-                "staat elk teken in de bron. Omzetting geweigerd.")
+                f"Een lijst van type {lijst.get('type')!r} met een lijstitem zonder eigen teken (li.nr); alleen in een lijst "
+                "van type `expliciet` is dat gemeten. Omzetting geweigerd.")
         sluiting = lijst.get("nr-sluiting") or ""
         for item in lijst:
             if _kort(item) != "li":
@@ -390,8 +448,17 @@ def omzetten_stuk(stuk) -> tuple[str, dict]:
         raise ConversionError(f"Een noot in de bron heeft geen marker: {ongebruikt}; omzetting geweigerd.")
     _zelfcontrole(stuk, lezer, markdown)
     waarschuwingen = []
-    if lezer.opmaak:
-        waarschuwingen.append(f"{lezer.opmaak} keer opmaak (<nadruk>) niet overgenomen; de tekst blijft.")
+    nadruk = lezer.opmaak - lezer.machten - lezer.indexen
+    if nadruk:
+        waarschuwingen.append(f"{nadruk} keer opmaak (<nadruk>) niet overgenomen; de tekst blijft.")
+    if lezer.machten:
+        waarschuwingen.append(f"{lezer.machten} keer superscript (<sup>) als ^x^ geschreven.")
+    if lezer.indexen:
+        waarschuwingen.append(f"{lezer.indexen} keer subscript (<inf>) als gewone tekst geschreven (CO2).")
+    if lezer.nootcijfers:
+        waarschuwingen.append(
+            f"{lezer.nootcijfers} keer een cijfer in superscript na een leesteken, zonder noot in de bron; waarschijnlijk een "
+            "nootcijfer. Het staat er als ^n^ en is niet gekoppeld.")
     if lezer.afbeeldingen:
         namen = [a["naam"] or "?" for a in lezer.afbeeldingen]
         waarschuwingen.append(
@@ -408,7 +475,7 @@ def omzetten_stuk(stuk) -> tuple[str, dict]:
         "koppen": lezer.koppen, "noten": len(lezer.uit.noten), "lijstitems": lezer.lijstitems,
         "tabellen": lezer.tabellen, "bijlagen": lezer.bijlagen, "opmaak_weggelaten": lezer.opmaak,
         "extrefs": lezer.extrefs, "nootverwijzingen": lezer.nootrefs, "waarschuwingen": waarschuwingen,
-        "afbeeldingen_weggelaten": lezer.afbeeldingen,
+        "afbeeldingen_weggelaten": lezer.afbeeldingen, "nootcijfers_zonder_noot": lezer.nootcijfers,
     }
 
 
@@ -457,9 +524,10 @@ def _zelfcontrole(stuk, lezer: _Lezer, markdown: str) -> None:
     alle tekst behalve `noot.nr` (dat wordt een label) en `metadata`, met een spatie na elk
     element dat geen opmaak is. Voor- en achternaam staan in de bron aan elkaar
     (`<voornaam>S.</voornaam><achternaam>Dekker</achternaam>`), en de omzetter zet er een
-    spatie tussen; die spatie is opmaak.
+    spatie tussen; die spatie is opmaak. Een `sup` met tekst staat tussen carets, hier en in de
+    Markdown, en is dus een eigen woord (`10`, `6`); een `inf` hoort bij zijn woord (`co2`).
     """
-    inline = {"nadruk", "extref", "dossierref"}
+    inline = {"nadruk", "extref", "dossierref", "inf", "sup"}
     delen: list[str] = []
 
     def loop(el) -> None:
@@ -473,7 +541,10 @@ def _zelfcontrole(stuk, lezer: _Lezer, markdown: str) -> None:
                 # woord en geen spatie; alleen wat erna komt telt.
                 delen.append(kind.tail or "")
                 continue
+            caret = "^" if _kort(kind) == "sup" and "".join(kind.itertext()).strip() else ""
+            delen.append(caret)
             loop(kind)
+            delen.append(caret)
             if _kort(kind) not in inline:
                 delen.append(" ")
             delen.append(kind.tail or "")

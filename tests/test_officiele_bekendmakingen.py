@@ -181,8 +181,8 @@ def test_metadata_must_name_the_requested_publication(monkeypatch):
      "zonder eigen behandeling binnen een alinea \\(blink\\)"),
     (lambda x: x.replace(b"<tekst-sluiting>", b"<voorstel-wet><al>x</al></voorstel-wet><tekst-sluiting>"),
      "zonder eigen behandeling \\(voorstel-wet\\)"),
-    (lambda x: x.replace(b'type="expliciet" start="1" level="single" nr-sluiting="."><li><li.nr>\xe2\x80\x93</li.nr><al>Onderdeel', b'type="impliciet"><li><li.nr>\xe2\x80\x93</li.nr><al>Onderdeel'),
-     "alleen `expliciet`"),
+    (lambda x: x.replace(b'type="expliciet" start="1" level="single" nr-sluiting="."><li><li.nr>\xe2\x80\x93</li.nr><al>Onderdeel', b'type="impliciet"><li><al>Onderdeel'),
+     "zonder eigen teken \\(li.nr\\)"),
     (lambda x: x.replace(b'type="tabel"', b'type="eind"'), "alleen `voet` en `tabel`"),
     (lambda x: x.replace(b"<noot.nr>2</noot.nr>", b"<noot.nr>1</noot.nr>"), "Twee noten met hetzelfde label"),
     (lambda x: x.replace(b"<kamerstuk>", b"<staatsblad>").replace(b"</kamerstuk>", b"</staatsblad>"),
@@ -192,9 +192,10 @@ def test_metadata_must_name_the_requested_publication(monkeypatch):
      "label in een niet gemeten vorm"),
     (lambda x: x.replace(b"<kop><nr>1.</nr><titel>Inleiding</titel></kop>", b"<kop><nr>1.</nr><bron>x</bron><titel>Inleiding</titel></kop>"),
      "kop met onverwachte inhoud"),
-    # Een `sup` mét tekst blijft een weigering: macht of nootmarker wordt niet geraden (T6-F3).
-    (lambda x: x.replace(b"<al>Hieronder staat het advies.</al>", b"<al>Hieronder staat 10 m<sup>2</sup>.</al>"),
-     "binnen een alinea \\(sup\\)"),
+    # Sinds kb WP-150 is `m<sup>2</sup>` `m^2^` (besluit 9.16); een index na een cijfer blijft een weigering, want kaal aaneen is
+    # dat een ander getal. De andere gevallen staan in `test_op_kamerstuk.py`.
+    (lambda x: x.replace(b"<al>Hieronder staat het advies.</al>", b"<al>Hieronder staat 10<inf>2</inf>.</al>"),
+     "na een cijfer \\(inf\\)"),
     (lambda x: x.replace(b"<tbody><row>", b"<tbody><?xpp ep?>x<row>"), "achter een verwerkingsinstructie"),
     (lambda x: x.replace(b"<al>Hieronder staat het advies.</al>", b"<plaatje><tekening/></plaatje>"),
      "in een afbeelding \\(tekening\\)"),

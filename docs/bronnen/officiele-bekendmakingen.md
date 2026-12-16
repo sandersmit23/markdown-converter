@@ -1,12 +1,13 @@
 # Officiële publicaties (KOOP)
 
 Kamerstukken, Kamervragen, Handelingen, Staatsblad en Staatscourant komen van KOOP: de tekst en de metadata van
-`zoek.officielebekendmakingen.nl`, de zoekdienst van `repository.overheid.nl/sru`. Vier modules, elk met één taak:
+`zoek.officielebekendmakingen.nl`, de zoekdienst van `repository.overheid.nl/sru`. Vijf modules, elk met één taak:
 
 | Module | Vraag |
 |---|---|
 | `mdconv/sources/op_herkenning.py` | welke publicatie bedoelt deze invoer? Vraagt niets op |
-| `mdconv/sources/officiele_bekendmakingen.py` | haal haar op en zet haar om; `slug()` zegt hoe ze in de kennisbank heet |
+| `mdconv/sources/officiele_bekendmakingen.py` | haal haar op en kies op de wortel; `slug()` zegt hoe ze in de kennisbank heet |
+| `mdconv/sources/op_kamerstuk.py` | wat staat er in dit ene `<kamerstuk>`? |
 | `mdconv/sources/op_zoek.py` | welke publicaties horen bij dit dossier of stuk? |
 | `mdconv/op_voorstel.py` | maak daar een lijst van, ter goedkeuring |
 
@@ -24,6 +25,9 @@ en in `docs/documenten-profiel.md`.
 
 Een weigering met de reden, en nooit een vraag aan EUR-Lex: een dossier zonder stuknummer, `36600 B` (nr. B, of dossier
 36600-B), een D- of zaaknummer, het Tractatenblad en andere soorten die de converter niet omzet, en een Woo-stuk.
+
+Een stuk in het **oude schema** weigert met die reden ("oud schema (<kamerwrk>), buiten plan 9"). Alleen de wortel beslist:
+`kamerwrk`, `handeling`, `vraagdoc`, `staatsbl` of `stcart`, geen jaartal en geen id. `kst-25180-20` (1998) is er een.
 
 ## Het id in de kennisbank
 

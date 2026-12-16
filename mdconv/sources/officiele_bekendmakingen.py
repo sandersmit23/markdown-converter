@@ -27,16 +27,20 @@ komt, matcht de kopherkenning niet meer. De tekst verandert er niet door.
 metadata (kb WP-149). Beide kennen meer soorten dan `omzetten()` aankan: een Aanhangsel of een Staatsblad heeft zijn
 naam al, en weigert op zijn wortel.
 
+**Wat er in een Kamerstuk staat**, leest `op_kamerstuk.py`; hier staan het ophalen, de metadata, de identiteit en de keuze
+op de wortel.
+
 Wat de route **weigert** in plaats van raadt: een ander worteldocument dan `kamerstuk` (het
-vocabulaire van Staatsblad en Staatscourant is niet gemeten), elk element met tekst zonder
-eigen behandeling, een lijst die niet `expliciet` genummerd is, een geneste lijst, een
+vocabulaire van Staatsblad en Staatscourant is niet gemeten), een stuk in het oude schema (met die reden), elk element met
+tekst zonder eigen behandeling, een lijst van een ander type dan `expliciet` waarin een `li.nr` ontbreekt, een
 tabel die niet rechthoekig te maken is, een nootmarker zonder definitie, een `nootref` die
-naar geen noot in het stuk wijst, een `sup` of `inf` met tekst, en een bron waarvan de
-woorden na omzetting niet als multiset gelijk zijn.
+naar geen noot in het stuk wijst, een `inf` die geen index is, een `sup` of `inf` met een element erin, en een bron waarvan
+de woorden na omzetting niet als multiset gelijk zijn.
 
 Sinds kb WP-41 (T6-F5, T6-F6) gemeten, in de raw-vorm van `patronen.md` §4 van het
 documentenprofiel: `<datumtekst>`, een verwerkingsinstructie in een tabel, `<plaatje>`, een
-kop met `<label>` vóór het nummer, een lege `<sup/>` en een stuk in meer dossiers.
+kop met `<label>` vóór het nummer, een lege `<sup/>` en een stuk in meer dossiers. Sinds kb WP-150 (T8-F1, T8-F3):
+`<sup>` als `^x^`, `<inf>` als kale tekst, `<margetekst>` en een lijst van een ander type.
 """
 
 from __future__ import annotations
@@ -56,6 +60,10 @@ _BASIS = "https://zoek.officielebekendmakingen.nl"
 _TIMEOUT = 60
 _MEDIA_TYPE = "application/xml"
 _TAAL = "nl"
+
+# De wortels van vóór de huidige `officiele-publicatie`. Alleen de wortel beslist (besluit 9.14 van kb-plan 9), geen jaartal
+# en geen id: `kst-25180-20` (1998) is een `<kamerwrk>`.
+_OUD_SCHEMA = {"kamerwrk", "handeling", "vraagdoc", "staatsbl", "stcart"}
 
 
 def matches(query: str) -> bool:
@@ -262,7 +270,9 @@ def converteer(data: bytes, metadata_bytes: bytes, pub_id: str,
             k: meta[k] for k in ("noten", "lijstitems", "tabellen", "bijlagen", "opmaak_weggelaten",
                                   "extrefs", "nootverwijzingen")},
                **({"afbeeldingen_weggelaten": meta["afbeeldingen_weggelaten"]}
-                  if meta["afbeeldingen_weggelaten"] else {})},
+                  if meta["afbeeldingen_weggelaten"] else {}),
+               **({"nootcijfers_zonder_noot": meta["nootcijfers_zonder_noot"]}
+                  if meta["nootcijfers_zonder_noot"] else {})},
     )
     return markdown, f"Officiële Bekendmakingen • {pub_id}", herkomst
 
@@ -360,15 +370,23 @@ def _wortel(data: bytes, verwacht: str, wat: str):
         root = etree.fromstring(data, parser=parser)
     except etree.XMLSyntaxError as exc:
         raise ConversionError(f"De {wat} van de publicatie is geen leesbare XML: {exc}") from exc
+    _weiger_oud_schema(root)
     if _kort(root) != verwacht.replace("_", "-") and _kort(root) != verwacht:
         raise ConversionError(f"Het worteldocument van de {wat} is <{_kort(root)}> en geen <{verwacht}>.")
     return root
+
+
+def _weiger_oud_schema(*elementen) -> None:
+    for el in elementen:
+        if _kort(el) in _OUD_SCHEMA:
+            raise ConversionError(f"De publicatie heeft een oud schema (<{_kort(el)}>), buiten plan 9; omzetting geweigerd.")
 
 
 def omzetten(data: bytes, metadata: dict) -> tuple[str, dict]:
     """Het Kamerstuk als Markdown, plus wat de herkomst erover vastlegt."""
     root = _wortel(data, "officiele-publicatie", "tekst")
     kinderen = [k for k in root if _kort(k) != "metadata"]
+    _weiger_oud_schema(*kinderen)
     if len(kinderen) != 1 or _kort(kinderen[0]) != "kamerstuk":
         raise ConversionError(
             f"De publicatie bevat {[_kort(k) for k in kinderen]} en geen enkel <kamerstuk>; alleen "
