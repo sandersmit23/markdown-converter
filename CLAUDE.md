@@ -64,9 +64,11 @@ mdconv/
     html_document.py       HTML-pagina → raw-vorm; container `<main>` → `<article>` → `[role=main]` en weigert als dat niet eenduidig is; bewaart alleen de gekozen inhoud als bron
     officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF; de identiteit van elke soort (`slug()`) komt uit de metadata
     op_herkenning.py       elke invoervorm van een officiële publicatie (id, link, citaat) → één KOOP-id of de reden waarom niet; vraagt niets op
+    op_zoek.py             de zoekdienst (SRU) van KOOP: dossier, behandeld, tweeling, bijlagen; een volledig antwoord of een weigering, nooit een document
     pasted_text.py         handmatig geplakte tekst (kaal of verrijkte HTML) → markdown
     pdf_images.py           losse afbeeldingen uit een PDF (pdfimages/pdfinfo, poppler)
   attachments.py            tijdelijke, token-based opslag van geëxtraheerde afbeeldingen
+  op_voorstel.py            opdrachtregel: een voorstellijst van officiële publicaties (`--lijst` voor `kb_fetch` na goedkeuring); haalt geen document op
   kb_bundle.py              tijdelijke bronopslag + uitpakbare kb-download (wetgeving, rechtspraak, en documenten met een documentnummer)
   cleanup/
     __init__.py            publieke ingangen: estimate(), clean(), clean_stream()
@@ -119,6 +121,7 @@ bron waar je aan werkt vóór je iets wijzigt, want de details zijn er met hun m
 | wetten.overheid.nl (BWB-XML) | `docs/bronnen/wetten-nl.md` |
 | Duitse, Belgische en Franse rechtspraak; ES en AT | `docs/bronnen/buitenlandse-rechtspraak.md` |
 | PDF, losse afbeeldingen (poppler), geplakte tekst | `docs/bronnen/bestanden-pdf-en-tekst.md` |
+| Officiële publicaties: invoer, ids, weigeringen, zoekdienst en voorstellijsten | `docs/bronnen/officiele-bekendmakingen.md` |
 | Documenten voor de kennisbank (`documenten`) | `docs/documenten-profiel.md` |
 | AI-opschoning (OpenRouter) en de instellingen | `docs/ai-opschoning-en-instellingen.md` |
 | Front-end (`app.js`, `app.css`) en designsysteem | `docs/frontend-en-designsysteem.md` |

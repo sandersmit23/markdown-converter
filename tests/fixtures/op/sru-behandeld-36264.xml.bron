@@ -1,0 +1,4 @@
+url: https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&maximumRecords=100&startRecord=1&query=c.product-area%3D%3Dofficielepublicaties+AND+w.behandeldDossier+any+%2236264%22
+opgehaald: Wed, 16 Dec 2026 19:31:09 GMT, één GET, HTTP 200
+sha256: 7133236d72b70dc17764df52523a7d96a6d93a1653383b6f33948fb6b2624cbf
+waarvoor: een antwoord van de zoekdienst van KOOP op `c.product-area==officielepublicaties AND w.behandeldDossier any "36264"`, voor de voorstellijsten (kb WP-149, besluit 9.10).

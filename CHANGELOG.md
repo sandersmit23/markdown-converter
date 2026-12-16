@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — Voorstellijsten van officiële publicaties (kb WP-149 deel B)
+
+Wie een wetsvoorstel met al zijn stukken in de kennisbank wilde, moest elk id zelf opzoeken, en miste dan makkelijk een bijlage, een
+stuk van de Eerste Kamer of de stemming over de moties.
+
+- **`python -m mdconv.op_voorstel dossier|behandeld|tweeling|bijlagen <waarde> --uit <map>`** (nieuw) schrijft een lijst in leesvolgorde,
+  met per stuk het id in de kennisbank en of er een officiële XML is. Er wordt geen document opgehaald; na goedkeuring is het
+  bestand de `--lijst` van `kb_fetch`. `--sluit-uit` laat weg wat in een andere lijst staat en noemt alleen het aantal.
+- **`sources/op_zoek.py`** (nieuw): de zoekdienst van KOOP. Elk antwoord is volledig, geteld tegen `numberOfRecords`, of een weigering;
+  een 504 of een gat geeft geen half bestand.
+- **`docs/bronnen/officiele-bekendmakingen.md`** (nieuw): invoer, ids, weigeringen, de doorverwijzing van KOOP en de zoekdienst.
+- Niets aan de omzetting of de voorkant veranderde. Tests: 44 nieuw in `tests/test_op_voorstel.py`, op tien echte antwoorden van de
+  zoekdienst in `tests/fixtures/op/sru-*.xml`, elk met een `.bron`-bestand.
+
 ## 16 december 2026 — Herkenning en identiteit van officiële publicaties (kb WP-149 deel A)
 
 `ah-ek-…`, `h-ek-…`, `ah-1283595`, `34 851, nr. 3` en een D-nummer werden niet herkend en gingen door naar EUR-Lex, met een melding over een
