@@ -28,6 +28,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .errors import ConversionError
 from .herkomst import als_zijbestand
 
 _MAX_AGE_SECONDS = 2 * 60 * 60
@@ -57,6 +58,11 @@ DOCUMENT_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 def bestandsid(document_id: str) -> str:
     """De identiteit als naamdeel, gelijk aan `source_checks.bestandsid` in de kb."""
     return str(document_id).replace(":", "-").replace("/", "-")
+
+
+def onveilige_naam(naam: str) -> bool:
+    """Mag dit naamdeel geen bestands- of mapnaam zijn?"""
+    return bool(_ONVEILIG.search(naam)) or naam.startswith((".", "-")) or naam.endswith(".")
 
 
 def identiteit(provenance: dict | None) -> tuple[str, str, str] | None:
@@ -93,7 +99,7 @@ def identiteit(provenance: dict | None) -> tuple[str, str, str] | None:
     if not isinstance(document_id, str) or not document_id.strip():
         return None
     pad_id = bestandsid(document_id.strip())
-    if _ONVEILIG.search(pad_id) or pad_id.startswith((".", "-")) or pad_id.endswith("."):
+    if onveilige_naam(pad_id):
         return None
     return profiel, document_id, pad_id
 
@@ -130,13 +136,45 @@ def _get(token: str) -> Bundel | None:
 
 
 # De extensie per bronformaat. `html` staat er niet in: die tak heeft geen
-# `source_format` in de herkomst en valt hieronder op "html" terug.
+# `source_format` in de herkomst en valt hieronder op "html" terug. `op-metadata` en
+# `sru-xml` horen bij een bron naast het document (kb WP-147): hun extensie houdt ze ook op
+# bestandsnaam uit elkaar, want de tekst van een officiële publicatie is zelf `<sha>.xml`.
 _EXTENSIES = {"formex": "fmx4.zip", "formex-hvj": "fmx4.zip", "bwb-xml": "xml",
               "rechtspraak-xml": "xml", "hudoc-docx": "docx", "docx": "docx",
-              "op-xml": "xml", "pdf": "pdf"}
+              "op-xml": "xml", "pdf": "pdf",
+              "op-metadata": "metadata.xml", "sru-xml": "sru.xml"}
+
+# Rollen van een bron die naast het document staat en het nooit is. `preamble` staat er niet
+# in: alleen een considerans was vóór kb WP-147 de eerste bron, en dat blijft zo.
+_NOOIT_HOOFDBRON = {"metadata", "zoekresultaat"}
 
 
-def _bytes_van(bron: dict) -> tuple[bytes, str]:
+def hoofdbron(bronnen: list[dict]) -> dict:
+    """De bron die het document is, op haar rol; weiger als dat er niet precies één is.
+
+    Tot kb WP-147 was dit "de laatste die geen `preamble` is", op drie plekken apart. Met
+    `metadata.xml` als eigen bron (besluit 9.12 van kb-plan 9) werd dan de metadata stil het
+    document zodra ze ná de tekst was vastgelegd. De oude regel geldt nog voor een handeling
+    zonder bron met rol `document`: de onderdelen van een meerdelige EUR-Lex-HTML
+    (`document-part`), waarvan het laatste de hoofdbron blijft.
+    """
+    documenten = [b for b in bronnen if (b.get("role") or "document") == "document"]
+    if len(documenten) == 1:
+        return documenten[0]
+    if len(documenten) > 1:
+        raise ConversionError(
+            f"De herkomst noemt {len(documenten)} bronnen met de rol `document` (van {len(bronnen)}); "
+            "welke het document is, wordt niet gekozen.")
+    rest = [b for b in bronnen if b["role"] != "preamble" and b["role"] not in _NOOIT_HOOFDBRON]
+    if rest:
+        return rest[-1]
+    if bronnen and all(b["role"] == "preamble" for b in bronnen):
+        return bronnen[0]
+    rollen = ", ".join(sorted({b["role"] for b in bronnen})) or "geen bron"
+    raise ConversionError(f"De herkomst bevat geen bron van het document zelf, alleen: {rollen}.")
+
+
+def bytes_van(bron: dict) -> tuple[bytes, str]:
     """De bewaarde bytes van één bron, met hun extensie; weiger bij twijfel."""
     if not isinstance(bron, dict):
         raise ValueError("Een gedeclareerde bron is geen JSON-object.")
@@ -180,10 +218,8 @@ def _bronnen(provenance: dict) -> tuple[list[tuple[bytes, str, dict]], dict]:
     bronnen = bewijs.get("sources") if isinstance(bewijs, dict) else None
     if not isinstance(bronnen, list) or not bronnen:
         raise ValueError("De herkomst bevat geen bewaarde bronbytes.")
-    uitgepakt = [(*_bytes_van(bron), bron) for bron in bronnen]
-    hoofdbron = next((b for b in reversed(bronnen)
-                      if isinstance(b, dict) and b.get("role") != "preamble"), bronnen[0])
-    return uitgepakt, hoofdbron
+    uitgepakt = [(*bytes_van(bron), bron) for bron in bronnen]
+    return uitgepakt, hoofdbron(bronnen)
 
 
 def build(token: str, markdown: str, *, bewerkt_met_ai: bool) -> tuple[io.BytesIO, str] | None:
@@ -191,7 +227,7 @@ def build(token: str, markdown: str, *, bewerkt_met_ai: bool) -> tuple[io.BytesI
     bundel = _get((token or "").strip())
     if bundel is None:
         return None
-    bronnen, hoofdbron = _bronnen(bundel.provenance)
+    bronnen, hoofd_meta = _bronnen(bundel.provenance)
     zij = als_zijbestand(
         bundel.provenance, bewerkt_met_ai=bewerkt_met_ai, markdown=markdown,
     )
@@ -214,7 +250,7 @@ def build(token: str, markdown: str, *, bewerkt_met_ai: bool) -> tuple[io.BytesI
             "identifier": meta.get("identifier"),
             "language": meta.get("language"),
         })
-    hoofd = next(v for v, (_, _, meta) in zip(verwijzingen, bronnen) if meta is hoofdbron)
+    hoofd = next(v for v, (_, _, meta) in zip(verwijzingen, bronnen) if meta is hoofd_meta)
 
     # De bovenste sleutels blijven die van de hoofdbron. `sources` is een
     # toevoeging, geen schemawijziging: harde regel 1 van de kennisbank verbiedt

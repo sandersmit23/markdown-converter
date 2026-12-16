@@ -57,6 +57,7 @@ LINK_RE = re.compile(rf"officielebekendmakingen\.nl/({_ID})(?:[./?#]|$)", re.I)
 _BASIS = "https://zoek.officielebekendmakingen.nl"
 _TIMEOUT = 60
 _MEDIA_TYPE = "application/xml"
+_TAAL = "nl"
 
 # Elementen zonder eigen betekenis in de uitvoer: de kinderen tellen.
 _TRANSPARANT = {"algemeen", "vrije-tekst", "tekst", "stuk", "al-groep"}
@@ -110,26 +111,70 @@ def fetch(query: str) -> tuple[str, str, Herkomst]:
             "terugval. Upload de PDF met een documentnummer.")
     if r.status_code != 200 or not r.content:
         raise ConversionError(f"Kon {pub_id} niet ophalen (status {r.status_code}).")
-    mr = net.documents().get(f"{_BASIS}/{pub_id}/metadata.xml", timeout=_TIMEOUT)
+    data = bytes(r.content)
+    try:
+        metadata_bytes = _haal_metadata(pub_id)
+    except Exception:
+        # De tekst is er dan wel, en zonder haar bytes is van deze weigering niets na te kijken.
+        _leg_vast(data, None, pub_id, url, identifier=pub_id)
+        raise
+    return converteer(data, metadata_bytes, pub_id, url)
+
+
+def _haal_metadata(pub_id: str) -> bytes:
+    mr = net.documents().get(_metadata_url(pub_id), timeout=_TIMEOUT)
     if mr.status_code != 200 or not mr.content:
         raise ConversionError(
             f"De metadata van {pub_id} is niet op te halen (status {mr.status_code}); zonder "
             "metadata is de identiteit niet vast te stellen, en die wordt niet geraden.")
-    return converteer(bytes(r.content), bytes(mr.content), pub_id, url)
+    return bytes(mr.content)
+
+
+def _metadata_url(pub_id: str) -> str:
+    return f"{_BASIS}/{pub_id}/metadata.xml"
+
+
+def _leg_vast(data: bytes, metadata_bytes: bytes | None, pub_id: str, url: str, *,
+              identifier: str, taal: str = _TAAL) -> None:
+    """Bewaar de tekst als document en `metadata.xml` als eigen bron (kb WP-147).
+
+    De identiteit, de titel, de indieners en de datum komen uit de metadata, en die bytes
+    bestonden na de omzetting nergens meer: de kennisbank kon ze niet naast het zijbestand
+    leggen. De rol `metadata` zegt dat ze nooit het document zijn (`kb_bundle.hoofdbron`).
+    """
+    record_source(data, media_type=_MEDIA_TYPE, source_format="op-xml", source_url=url,
+                  identifier=identifier, language=taal)
+    if metadata_bytes is not None:
+        record_source(metadata_bytes, media_type=_MEDIA_TYPE, source_format="op-metadata",
+                      source_url=_metadata_url(pub_id), identifier=identifier, language=taal,
+                      role="metadata")
 
 
 def converteer(data: bytes, metadata_bytes: bytes, pub_id: str,
                url: str | None = None) -> tuple[str, str, Herkomst]:
-    """Zet de XML en zijn metadata om; los van het netwerk, en dus te testen."""
-    metadata = lees_metadata(metadata_bytes, pub_id)
+    """Zet de XML en zijn metadata om; los van het netwerk, en dus te testen.
+
+    De bytes worden vóór de omzetting vastgelegd, anders laat een weigering alleen haar melding
+    na (kb WP-147). De slug is dan al nodig, maar weigert niet eerder dan voorheen: een
+    Staatsblad moet "geen enkel <kamerstuk>" blijven melden en niet "geen documentidentiteit".
+    """
+    url = url or f"{_BASIS}/{pub_id}.xml"
+    try:
+        metadata = lees_metadata(metadata_bytes, pub_id)
+    except Exception:
+        _leg_vast(data, metadata_bytes, pub_id, url, identifier=pub_id)
+        raise
+    try:
+        voorlopig = slug(pub_id, metadata)
+    except ConversionError:
+        voorlopig = pub_id
+    _leg_vast(data, metadata_bytes, pub_id, url, identifier=voorlopig,
+              taal=metadata.get("taal") or _TAAL)
     markdown, meta = omzetten(data, metadata)
     identiteit = slug(pub_id, metadata)
-    url = url or f"{_BASIS}/{pub_id}.xml"
-    record_source(data, media_type=_MEDIA_TYPE, source_format="op-xml", source_url=url,
-                  identifier=identiteit, language=metadata.get("taal") or "nl")
     herkomst = Herkomst(
         format="op-xml", document_id=identiteit, title=metadata.get("dc_title"),
-        language=metadata.get("taal") or "nl", source_url=f"{_BASIS}/{pub_id}.html",
+        language=metadata.get("taal") or _TAAL, source_url=f"{_BASIS}/{pub_id}.html",
         requested_url=url, koppen_bron=meta["koppen"],
         koppen_markdown=sum(1 for r in markdown.splitlines() if r.startswith("#")),
         waarschuwingen=tuple(meta["waarschuwingen"]),

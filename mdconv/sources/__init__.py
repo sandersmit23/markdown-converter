@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 
 from ..errors import ConversionError
 from ..herkomst import Herkomst
-from ..kb_bundle import DOCUMENT_ID
+from ..kb_bundle import DOCUMENT_ID, hoofdbron
 from ..source_structure import capture_source_documents, bind_structure, record_source
 
 from . import (
@@ -150,22 +150,34 @@ def _uitpakken(resultaat) -> tuple[str, str, Herkomst | None]:
 
 
 def from_link(query: str, lang: str = "NL") -> Document:
-    """Los een link/identifier op naar een document."""
+    """Los een link/identifier op naar een document.
+
+    Een weigering draagt de bronnen die al waren vastgelegd mee als `vastgelegde_bronnen`, zodat
+    `kb_fetch --bewaar-weigering` ze kan bewaren (kb WP-147). Aan de exceptie en niet in een
+    gedeelde lijst: zo krijgt elke gelijktijdige werker alleen zijn eigen bronnen.
+    """
     with capture_source_documents() as documents:
-        source = detect_source(query)
-        if source == "rechtspraak":
-            resultaat = rechtspraak.fetch(query)
-        elif source == "hudoc":
-            resultaat = hudoc.fetch(query, lang)
-        elif source == "wetten":
-            resultaat = wetten.fetch(query)
-        elif source == "officiele-bekendmakingen":
-            resultaat = officiele_bekendmakingen.fetch(query)
-        elif source == "national":
-            resultaat = _national_source(query).fetch(query)
-        else:
-            resultaat = eurlex.fetch_and_convert(query, lang)
-    return _als_document(resultaat, documents, query, lang)
+        try:
+            return _als_document(_resultaat(query, lang), documents, query, lang)
+        except Exception as exc:
+            exc.vastgelegde_bronnen = list(documents)
+            raise
+
+
+def _resultaat(query: str, lang: str):
+    """De vraag door de bronmodule die erbij hoort."""
+    source = detect_source(query)
+    if source == "rechtspraak":
+        return rechtspraak.fetch(query)
+    if source == "hudoc":
+        return hudoc.fetch(query, lang)
+    if source == "wetten":
+        return wetten.fetch(query)
+    if source == "officiele-bekendmakingen":
+        return officiele_bekendmakingen.fetch(query)
+    if source == "national":
+        return _national_source(query).fetch(query)
+    return eurlex.fetch_and_convert(query, lang)
 
 
 def from_hudoc_file(data: bytes, record: dict, records: list[dict], **herkomst) -> Document:
@@ -184,7 +196,7 @@ def _als_document(resultaat, documents: list[dict], query: str, lang: str) -> Do
     """Het gedeelde slot van de online en de lokale route: bronbewijs aan de herkomst."""
     markdown, note, herkomst = _uitpakken(resultaat)
     if documents:
-        main = next((part for part in reversed(documents) if part["role"] != "preamble"), documents[0])
+        main = hoofdbron(documents)
         if herkomst is None:
             identifier = main.get("identifier") or ""
             herkomst = Herkomst(format="eurlex-html", language=(lang or "NL").lower(),
@@ -262,7 +274,7 @@ def from_file(data: bytes, filename: str, *, extract_images: bool = False,
     if not documenten:
         return doc
     herkomst = Herkomst(
-        format=documenten[-1]["source_format"] if documenten[-1].get("source_format") else "html-document",
+        format=hoofdbron(documenten).get("source_format") or "html-document",
         document_id=document_id, bestandsnaam=filename, source_url=source_url,
         requested_url=source_url, waarschuwingen=doc.warnings,
         extra=extra,

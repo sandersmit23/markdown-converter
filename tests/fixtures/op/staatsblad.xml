@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie>
+ <metadata><meta name="OVERHEIDop.publicationName" content="Staatsblad"/></metadata>
+ <staatsblad>
+  <wet-besluit>
+   <intitule>Verzonnen wet, houdende regels voor een testbestand</intitule>
+   <artikel><kop><label>Artikel</label><nr>1</nr></kop><al>Deze tekst is eigen bouw.</al></artikel>
+  </wet-besluit>
+ </staatsblad>
+</officiele-publicatie>

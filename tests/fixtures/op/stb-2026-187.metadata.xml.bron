@@ -1,0 +1,5 @@
+url: https://zoek.officielebekendmakingen.nl/stb-2026-187/metadata.xml
+opgehaald: 2026-12-16 (14:04:25 GMT), één GET, HTTP 200
+sha256: 2582f25cd3ede21c05b4b33a5f2f4f1cd190eef9cfc86beb7135475da613fbfb
+waarvoor: de metadata van een echt Staatsblad, zonder dossiernummer en ondernummer, dus zonder slug (kb WP-147). Alleen deze
+  metadata is echt; de tekst ernaast, staatsblad.xml, is eigen bouw.

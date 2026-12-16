@@ -30,6 +30,17 @@ Eén mislukte ophaal maakt de afloopcode 1, maar de rest gaat door: de gebruiker
 vervangt daarna het ene id in `set.txt` en draait alleen dat opnieuw. Dit script
 importeert niets uit de kennisbank (regel 1 van `AGENTS.md`).
 
+**De bytes van een weigering** (kb WP-147). Een weigering liet tot december 2026 alleen een
+melding na, dus wie de oorzaak zocht of telde, moest hetzelfde document opnieuw ophalen. Met
+`--bewaar-weigering` komen de bronnen die al waren opgehaald in
+
+    <uit>/raw/weigeringen/<id>/weigering.json + <sha256>.<ext>
+
+en noemt `ophaal.json` die map onder `weigering`. Niet in `source-evidence/` en niet als
+`fetch.json`: die horen bij een geslaagde bundel. Een weigering zonder bytes (404) maakt geen
+map. HvJ, rechtspraak en BWB leggen hun bytes pas na de omzetting vast; zo'n weigering houdt
+alleen haar melding.
+
 **HUDOC uit een lokale map.** Sinds september 2026 houdt een Cloudflare-botcontrole de
 Python-client van HUDOC tegen (T2-F5 in de foutlog van de kennisbank), en die wordt niet
 omzeild. De gebruiker downloadt dan zelf in de browser, per arrest `<itemid>.docx` van de
@@ -53,9 +64,11 @@ import json
 import re
 import shutil
 import sys
+import threading
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 from . import kb_bundle, sources
@@ -64,6 +77,9 @@ from .errors import ConversionError
 # Meer dan twee tegelijk is vragen om een blokkade van de Cellar of HUDOC; het
 # ophalen is eenmalig, dus snelheid is hier geen doel.
 _MAX_WERKERS = 2
+
+# Twee vragen kunnen hetzelfde document noemen (een id en zijn link); hun mappen vallen samen.
+_weigering_slot = threading.Lock()
 
 
 def lees_lijst(pad: Path) -> list[str]:
@@ -171,24 +187,90 @@ def zet_neer(document, uit: Path) -> dict:
     }
 
 
-def haal_op(vraag: str, uit: Path, lang: str) -> dict:
+def _weigering_map(vraag: str, bronnen: list[dict]) -> str:
+    """De mapnaam van een weigering: het id van de bron, anders een hash van de vraag.
+
+    Bij een officiële publicatie is dat het KOOP-id en niet de slug: de kennisbank telt per
+    KOOP-id, en een Staatsblad heeft nog geen slug.
+    """
+    if sources.officiele_bekendmakingen.matches(vraag):
+        return sources.officiele_bekendmakingen.publicatie_id(vraag)
+    hoofd = next((b for b in bronnen if b.get("role") == "document"), bronnen[0])
+    naam = kb_bundle.bestandsid(hoofd.get("identifier") or "")
+    if naam and not kb_bundle.onveilige_naam(naam):
+        return naam
+    return hashlib.sha256(vraag.encode("utf-8")).hexdigest()[:16]
+
+
+def bewaar_weigering(vraag: str, lang: str, uitkomst: dict, bronnen: list[dict], uit: Path) -> str:
+    """Schrijf de bytes en de melding van één weigering; geeft de map terug, onder `uit`.
+
+    Een tweede weigering van hetzelfde document vervangt de eerste: de melding hoort bij de
+    bytes ernaast, en twee stel bytes in één map zou dat onzeker maken.
+    """
+    bestanden, regels = {}, []
+    for bron in bronnen:
+        data, extensie = kb_bundle.bytes_van(bron)
+        naam = f"{bron['source_sha256']}.{extensie}"
+        bestanden[naam] = data
+        regels.append({"rol": bron.get("role") or "document", "bestand": naam,
+                       "sha256": bron["source_sha256"],
+                       "formaat": bron.get("source_format") or "html", "url": bron.get("source_url")})
+    verslag = {"vraag": vraag, "taal": lang, "status": uitkomst["status"],
+               "melding": uitkomst["melding"],
+               "tijd": datetime.now(timezone.utc).isoformat(timespec="seconds"), "bronnen": regels}
+    bestanden["weigering.json"] = (json.dumps(verslag, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    naam = f"raw/weigeringen/{_weigering_map(vraag, bronnen)}"
+    doel = _veilig_pad(uit, naam)
+    with _weigering_slot:
+        if doel.exists():
+            shutil.rmtree(doel)
+        doel.mkdir(parents=True)
+        for bestand, data in bestanden.items():
+            _veilig_pad(doel, bestand).write_bytes(data)
+    return naam
+
+
+def _bronnen_van(exc: Exception, document) -> list[dict]:
+    """De vastgelegde bronnen van een weigering, waar in de keten ze ook viel.
+
+    Weigerde de omzetting, dan hangen ze aan de exceptie (`sources.from_link`). Weigerde pas de
+    bundel (`zet_neer`), dan is er een document en staan ze in zijn herkomst.
+    """
+    if document is None:
+        return getattr(exc, "vastgelegde_bronnen", [])
+    if document.provenance is None:
+        return []
+    return document.provenance.extra.get("source_structure", {}).get("sources", [])
+
+
+def haal_op(vraag: str, uit: Path, lang: str, *, bewaar: bool = False) -> dict:
     """Eén vraag door dezelfde route als de browser; nooit een exceptie naar buiten.
 
     Elke fout wordt een regel in `ophaal.json` met de melding erbij. Een crash
     (iets anders dan een `ConversionError`) is erger dan een weigering en houdt
-    daarom de naam van het uitzonderingstype.
+    daarom de naam van het uitzonderingstype. Met `bewaar` blijven ook de bytes van een
+    weigering of crash achter (`bewaar_weigering`).
     """
     begin = time.perf_counter()
+    document, bronnen = None, []
     try:
         document = sources.from_link(vraag, lang)
         uitkomst = zet_neer(document, uit)
     except ConversionError as exc:
+        bronnen = _bronnen_van(exc, document)
         uitkomst = {"pad_id": None, "profiel": None, "fetched_at": None, "sha256": None,
                     "source_format": None, "status": "geweigerd", "melding": str(exc)}
     except Exception as exc:  # noqa: BLE001 - de rest van de lijst moet doorgaan
+        bronnen = _bronnen_van(exc, document)
         uitkomst = {"pad_id": None, "profiel": None, "fetched_at": None, "sha256": None,
                     "source_format": None, "status": "fout",
                     "melding": f"{type(exc).__name__}: {exc}"}
+    if bewaar and bronnen:
+        try:
+            uitkomst["weigering"] = bewaar_weigering(vraag, lang, uitkomst, bronnen, uit)
+        except Exception as exc:  # noqa: BLE001 - de melding van de weigering zelf mag niet wegvallen
+            uitkomst["melding"] += f" (bytes niet bewaard: {type(exc).__name__}: {exc})"
     uitkomst["lang"] = lang
     uitkomst["seconden"] = round(time.perf_counter() - begin, 1)
     return uitkomst
@@ -310,8 +392,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--uit", type=Path, required=True, help="de map waar raw/ en ophaal.json komen")
     parser.add_argument("--lang", default="NL", help="taal voor EUR-Lex en HUDOC (standaard NL)")
     parser.add_argument("--werkers", type=int, default=1, help=f"tegelijk ophalen, hoogstens {_MAX_WERKERS}")
+    parser.add_argument("--bewaar-weigering", action="store_true",
+                        help="bewaar de opgehaalde bytes van een weigering onder raw/weigeringen/")
     args = parser.parse_args(argv)
     if args.hudoc_map is not None:
+        if args.bewaar_weigering:
+            # De bytes van een HUDOC-map staan al bij de gebruiker; er valt niets te bewaren.
+            parser.error("--bewaar-weigering gaat niet samen met --hudoc-map")
         if args.vragen or args.lijst:
             parser.error("--hudoc-map gaat niet samen met vragen of --lijst")
         return _main_hudoc_map(args.hudoc_map.expanduser(), args.uit.expanduser())
@@ -329,10 +416,10 @@ def main(argv: list[str] | None = None) -> int:
 
     begin = time.perf_counter()
     if werkers == 1:
-        uitkomsten = {vraag: haal_op(vraag, uit, args.lang) for vraag in vragen}
+        uitkomsten = {vraag: haal_op(vraag, uit, args.lang, bewaar=args.bewaar_weigering) for vraag in vragen}
     else:
         with ThreadPoolExecutor(werkers) as pool:
-            resultaten = pool.map(lambda v: haal_op(v, uit, args.lang), vragen)
+            resultaten = pool.map(lambda v: haal_op(v, uit, args.lang, bewaar=args.bewaar_weigering), vragen)
             uitkomsten = dict(zip(vragen, resultaten))
 
     for vraag, r in uitkomsten.items():
@@ -342,6 +429,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"           weesbestanden verwijderd: {', '.join(r['opgeruimd'])}")
         else:
             print(f"{r['status'].upper():10} {vraag:24} {r['melding']}")
+            if r.get("weigering"):
+                print(f"           bytes bewaard in {r['weigering']}")
     schrijf_ophaal(uit / "ophaal.json", uitkomsten)
     mislukt = [v for v, r in uitkomsten.items() if r["status"] != "ok"]
     print(f"\n{len(vragen) - len(mislukt)} van {len(vragen)} bundels geschreven onder {uit} "

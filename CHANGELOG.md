@@ -3,6 +3,23 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 16 december 2026 — De bytes van een weigering, en `metadata.xml` als eigen bron (kb WP-147)
+
+Een geweigerd document liet alleen een melding na; wie de oorzaak zocht, moest het opnieuw ophalen. En van een officiële publicatie werd
+`metadata.xml` gelezen (titel, indieners, datum, identiteit) maar niet bewaard.
+
+- **`kb_fetch --bewaar-weigering`** (nieuw): de bronnen die al waren opgehaald, komen met `weigering.json` in `raw/weigeringen/<id>/`, en
+  `ophaal.json` noemt die map. `sources.from_link()` hangt ze aan de exceptie (`vastgelegde_bronnen`), dus werkers die tegelijk ophalen, mengen
+  ze niet. Zonder de vlag is elke uitvoer zoals voorheen. Niet samen met `--hudoc-map`.
+- **`kb_bundle.hoofdbron()`** (nieuw): de bron met rol `document`, op één plek in plaats van drie. Twee zulke bronnen, of alleen metadata, is een
+  weigering; zonder rol `document` geldt de oude regel (de laatste die geen `preamble` is). Nieuwe formaten in de bundel: `op-metadata`
+  (`<sha>.metadata.xml`) en `sru-xml` (`<sha>.sru.xml`); het tweede legt nog geen route vast.
+- **`officiele_bekendmakingen`**: de tekst en `metadata.xml` (rol `metadata`) worden vóór de omzetting vastgelegd. De omzetting, de herkomstvelden
+  en de reden van een weigering zijn gelijk.
+- HvJ, rechtspraak, BWB en HUDOC leggen hun bytes pas na de omzetting vast; zo'n weigering houdt alleen haar melding.
+- Gemeten op de bronnen van de kennisbank: 35 van 35 OP-XML-stukken byte-gelijk aan hun raw, en bij 832 van 832 bewijsmappen dezelfde hoofdbron.
+- Tests: 1159, waarvan 33 nieuw. Fixtures: `tests/fixtures/op/`, een eigen Staatsblad en de echte metadata van een ander.
+
 ## 16 december 2026 — Formex: een afbeelding met tekst als enige inhoud van een alinea (kb WP-142)
 
 `<P><INCL.ELEMENT TYPE="TIFF"><IMG.CNT>…</IMG.CNT></INCL.ELEMENT></P>` gaf "een afbeelding met tekst (IMG.CNT) midden in een zin is niet

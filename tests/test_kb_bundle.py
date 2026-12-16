@@ -10,7 +10,8 @@ import zipfile
 
 import pytest
 
-from mdconv import kb_bundle
+from mdconv import kb_bundle, sources
+from mdconv.errors import ConversionError
 from mdconv.herkomst import Herkomst
 from mdconv.source_structure import bind_structure
 from mdconv.sources import Document
@@ -364,3 +365,86 @@ def test_two_sources_with_identical_bytes_share_one_archived_file():
         fetch = json.loads(archive.read("raw/source-evidence/32016R0679/fetch.json"))
     assert [b["role"] for b in fetch["sources"]] == ["document", "preamble"]
     assert {b["file"] for b in fetch["sources"]} == {f"{digest}.fmx4.zip"}
+
+
+# De hoofdbron op rol (kb WP-147, besluit 9.12 van kb-plan 9).
+
+def _bron(rol: str, n: int = 1) -> dict:
+    formaat = {"metadata": "op-metadata", "zoekresultaat": "sru-xml", "document": "op-xml"}.get(rol, "formex")
+    return bewijs(f"{rol} {n}".encode(), identifier="kst-99999-nr-1", role=rol, source_format=formaat,
+                  media_type="application/xml")
+
+
+@pytest.mark.parametrize("rollen, index", [
+    (("document",), 0),
+    (("document", "preamble"), 0),
+    (("preamble", "document"), 1),
+    (("document", "metadata"), 0),
+    (("metadata", "document"), 1),
+    (("metadata", "document", "zoekresultaat"), 1),
+    (("zoekresultaat", "metadata", "document"), 2),
+    # Zonder rol `document` de oude regel: het laatste onderdeel van een meerdelige handeling.
+    (("document-part", "document-part", "document-part"), 2),
+    (("document-part", "document-part", "preamble"), 1),
+    (("document-part", "metadata"), 0),
+    (("preamble",), 0),
+    (("preamble", "preamble"), 0),
+])
+def test_de_hoofdbron_is_de_bron_met_rol_document(rollen, index):
+    bronnen = [_bron(rol, n) for n, rol in enumerate(rollen)]
+    assert kb_bundle.hoofdbron(bronnen) is bronnen[index]
+
+
+@pytest.mark.parametrize("rollen, reden", [
+    (("document", "document"), "noemt 2 bronnen met de rol `document` \\(van 2\\)"),
+    (("document", "metadata", "document"), "noemt 2 bronnen met de rol `document` \\(van 3\\)"),
+    (("metadata",), "alleen: metadata"),
+    (("zoekresultaat", "metadata"), "alleen: metadata, zoekresultaat"),
+    (("preamble", "metadata"), "alleen: metadata, preamble"),
+    ((), "geen bron"),
+])
+def test_zonder_precies_een_document_wordt_niet_gekozen(rollen, reden):
+    with pytest.raises(ConversionError, match=reden):
+        kb_bundle.hoofdbron([_bron(rol, n) for n, rol in enumerate(rollen)])
+
+
+@pytest.mark.parametrize("rollen", [("document", "metadata", "zoekresultaat"), ("zoekresultaat", "metadata", "document")])
+def test_de_bundel_noemt_boven_het_document_en_bewaart_elke_bron_onder_eigen_extensie(rollen):
+    bronnen = {rol: _bron(rol) for rol in rollen}
+    herkomst_ = bind_structure(Herkomst(format="op-xml", document_id="kst-99999-nr-1"), "# Stuk", list(bronnen.values()))
+    stream, _ = kb_bundle.build(kb_bundle.store(herkomst_.as_json()), "# Stuk", bewerkt_met_ai=False)
+    with zipfile.ZipFile(stream) as archive:
+        fetch = json.loads(archive.read("raw/source-evidence/kst-99999-nr-1/fetch.json"))
+    sha = {rol: b["source_sha256"] for rol, b in bronnen.items()}
+    assert (fetch["sha256"], fetch["source_format"]) == (sha["document"], "op-xml")
+    assert {b["role"]: b["file"] for b in fetch["sources"]} == {
+        "document": f"{sha['document']}.xml", "metadata": f"{sha['metadata']}.metadata.xml",
+        "zoekresultaat": f"{sha['zoekresultaat']}.sru.xml"}
+
+
+def test_de_herkomst_van_een_document_volgt_dezelfde_keuze(monkeypatch):
+    """`sources` koos de hoofdbron zelf, twee keer, met de oude regel; dan zou de metadata het formaat geven."""
+    from mdconv.source_structure import record_source
+
+    def leg(rollen):
+        for rol in rollen:
+            b = _bron(rol)
+            record_source(base64.b64decode(b["original_base64"]), media_type=b["media_type"], source_format=b["source_format"],
+                          source_url=f"https://example.test/{rol}", identifier=rol, role=rol)
+
+    def nep(rollen):
+        def omzetten(*args, **kwargs):
+            leg(rollen)
+            return Document(markdown="# Stuk", source="test"), {}
+        return omzetten
+
+    monkeypatch.setattr(sources, "_omzetten", nep(("document", "metadata")))
+    assert sources.from_file(b"x", "stuk.xml", document_id="kst-99999-nr-1").provenance.format == "op-xml"
+
+    monkeypatch.setattr(sources, "_resultaat", lambda q, lang: (leg(("document", "metadata")), ("# Stuk", "test"))[1])
+    assert sources.from_link("iets").provenance.source_url == "https://example.test/document"
+
+    monkeypatch.setattr(sources, "_resultaat", lambda q, lang: (leg(("document", "document")), ("# Stuk", "test"))[1])
+    with pytest.raises(ConversionError, match="noemt 2 bronnen") as fout:
+        sources.from_link("iets")
+    assert len(fout.value.vastgelegde_bronnen) == 2

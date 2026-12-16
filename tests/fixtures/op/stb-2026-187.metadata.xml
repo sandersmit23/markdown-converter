@@ -1,0 +1,23 @@
+<metadata_gegevens>
+<metadata name="DC.title" scheme="" content="Wet van 8 juli 2026, houdende regels ter implementatie van Richtlijn (EU) 2022/2555 van het Europees Parlement en de Raad van 14 december 2022 betreffende maatregelen voor een hoog gezamenlijk niveau van cyberbeveiliging in de Unie, tot wijziging van Verordening (EU) nr. 910/2014 en Richtlijn (EU) 2018/1972 en tot intrekking van Richtlijn (EU) 2016/1148 (PbEU 2022, L 333) (Cyberbeveiligingswet)" />
+<metadata name="DCTERMS.alternative" scheme="" content="Cyberbeveiligingswet" />
+<metadata name="OVERHEIDop.behandeldDossier" scheme="" content="36764" />
+<metadata name="OVERHEIDop.configuratie" scheme="" content="https://repository.officiele-overheidspublicaties.nl/MasterConfiguraties/MC-OEP-StbWet-Web/1.13/xml/MC-OEP-StbWet-Web.xml" />
+<metadata name="OVERHEIDop.doctype" scheme="" content="Officiële Publicaties, versie 1.1" />
+<metadata name="OVERHEIDop.ketenID" scheme="" content="WGK014627" />
+<metadata name="OVERHEIDop.publicationIssue" scheme="" content="187" />
+<metadata name="OVERHEIDop.publicationName" scheme="" content="Staatsblad" />
+<metadata name="DCTERMS.language" scheme="DCTERMS.RFC4646" content="nl" />
+<metadata name="DCTERMS.available" scheme="DCTERMS.W3CDTF" content="2026-07-10" />
+<metadata name="DCTERMS.issued" scheme="DCTERMS.W3CDTF" content="2026-07-10" />
+<metadata name="OVERHEIDop.datumOndertekening" scheme="DCTERMS.W3CDTF" content="2026-07-08" />
+<metadata name="OVERHEIDop.jaargang" scheme="DCTERMS.W3CDTF" content="2026" />
+<metadata name="DC.type" scheme="OVERHEID.Informatietype" content="officiële publicatie" />
+<metadata name="DC.creator" scheme="OVERHEID.Ministerie" content="Ministerie van Justitie en Veiligheid" />
+<metadata name="DCTERMS.publisher" scheme="OVERHEID.Ministerie" content="Ministerie van Justitie en Veiligheid" />
+<metadata name="OVERHEID.organisationType" scheme="OVERHEID.Organisatietype" content="ministerie" />
+<metadata name="OVERHEID.category" scheme="OVERHEID.TaxonomieBeleidsagenda" content="Economie | ICT" />
+<metadata name="OVERHEID.category" scheme="OVERHEID.TaxonomieBeleidsagenda" content="Openbare orde en veiligheid | Criminaliteit" />
+<metadata name="DC.type" scheme="OVERHEIDop.Staatsblad" content="Wet" />
+<metadata name="DC.identifier" scheme="OVERHEIDop.StbID" content="stb-2026-187" />
+</metadata_gegevens>

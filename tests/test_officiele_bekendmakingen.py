@@ -8,6 +8,7 @@ als vast testbestand gelezen (gedeeld wordt alleen het bestand, nooit code).
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import pathlib
@@ -85,6 +86,16 @@ def _netwerk(monkeypatch, **antwoorden):
 
 
 BASIS = "https://zoek.officielebekendmakingen.nl"
+FIXTURES = pathlib.Path(__file__).parent / "fixtures" / "op"
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _vastgelegd(fout) -> list[tuple]:
+    """Rol, hash en identifier van de bronnen die een weigering meedraagt."""
+    return [(b["role"], b["source_sha256"], b["identifier"]) for b in fout.value.vastgelegde_bronnen]
 
 
 def test_recognition_is_strict_and_does_not_open_links():
@@ -128,13 +139,21 @@ def test_fetch_takes_both_files_and_ends_up_as_a_kb_bundle(monkeypatch):
     with zipfile.ZipFile(stream) as archive:
         namen = archive.namelist()
         assert "raw/documenten/kst-34851-nr-4.md" in namen
-        # De bron gaat byte voor byte mee, BOM en CRLF inbegrepen.
-        bron = next(n for n in namen if n.endswith(".xml"))
-        assert archive.read(bron) == XML
+        # De bron gaat byte voor byte mee, BOM en CRLF inbegrepen. Sinds kb WP-147 ook de metadata,
+        # als eigen bron: de naam zegt al welke van de twee het document is.
+        map_ = "raw/source-evidence/kst-34851-nr-4/"
+        document, metadata = f"{map_}{_sha(XML)}.xml", f"{map_}{_sha(METADATA)}.metadata.xml"
+        assert {n for n in namen if n.startswith(map_)} == {document, metadata, f"{map_}fetch.json"}
+        assert archive.read(document) == XML and archive.read(metadata) == METADATA
         zijbestand = json.loads(archive.read("raw/documenten/kst-34851-nr-4.source.json"))
         assert zijbestand["extra"]["metadata"]["indieners"] == ["S. Dekker", "K.H. Ollongren"]
         assert zijbestand["extra"]["metadata"]["datum"] == "2017-12-12"
-        assert json.loads(archive.read("raw/source-evidence/kst-34851-nr-4/fetch.json"))["source_format"] == "op-xml"
+        fetch = json.loads(archive.read(f"{map_}fetch.json"))
+    assert (fetch["source_format"], fetch["sha256"]) == ("op-xml", _sha(XML))
+    assert fetch["resolved_url"] == f"{BASIS}/kst-34851-4.xml"
+    assert [(b["role"], b["source_format"], b["resolved_url"], b["identifier"], b["language"]) for b in fetch["sources"]] == [
+        ("document", "op-xml", f"{BASIS}/kst-34851-4.xml", "kst-34851-nr-4", "nl"),
+        ("metadata", "op-metadata", f"{BASIS}/kst-34851-4/metadata.xml", "kst-34851-nr-4", "nl")]
 
 
 def test_no_xml_is_a_refusal_and_never_a_fallback_to_the_pdf(monkeypatch):
@@ -296,3 +315,57 @@ def test_een_stuk_in_twee_dossiers_heet_naar_het_eerste():
             ob.converteer(xml, meta, "kst-34851-4")
         finally:
             ob._Lezer.inline = oorspronkelijk
+
+
+# Een weigering laat haar bytes achter (kb WP-147). De omzetting zelf verandert niet, en de reden ook niet.
+
+def test_een_staatsblad_weigert_op_zijn_wortel_en_niet_op_zijn_identiteit(monkeypatch):
+    """De slug is sinds kb WP-147 al vóór de omzetting nodig, voor de vastlegging. Een Staatsblad heeft er
+    geen; zou dat eerder weigeren, dan telt de census van de kennisbank alles als "geen documentidentiteit"."""
+    xml = (FIXTURES / "staatsblad.xml").read_bytes()
+    metadata = (FIXTURES / "stb-2026-187.metadata.xml").read_bytes()
+    _netwerk(monkeypatch, **{f"{BASIS}/stb-2026-187.xml": _Antwoord(200, xml),
+                             f"{BASIS}/stb-2026-187/metadata.xml": _Antwoord(200, metadata)})
+    with pytest.raises(ConversionError, match="geen enkel <kamerstuk>") as fout:
+        from_link("stb-2026-187")
+    assert _vastgelegd(fout) == [("document", _sha(xml), "stb-2026-187"), ("metadata", _sha(metadata), "stb-2026-187")]
+
+
+def test_een_kamerstuk_zonder_ondernummer_weigert_nog_steeds_op_zijn_identiteit():
+    """De voorlopige identifier is alleen voor de vastlegging: een document zonder slug komt er niet door."""
+    metadata = METADATA.replace(b"OVERHEIDop.ondernummer", b"OVERHEIDop.iets")
+    with pytest.raises(ConversionError, match="geen documentidentiteit"):
+        ob.converteer(XML, metadata, "kst-34851-4")
+
+
+def test_wat_er_al_was_blijft_bewaard_als_de_metadata_weigert_of_ontbreekt(monkeypatch):
+    ander = METADATA.replace(b"kst-34851-4", b"kst-99999-1")
+    tekst = {f"{BASIS}/kst-34851-4.xml": _Antwoord(200, XML)}
+    _netwerk(monkeypatch, **tekst, **{f"{BASIS}/kst-34851-4/metadata.xml": _Antwoord(200, ander)})
+    with pytest.raises(ConversionError, match="noemt zichzelf") as fout:
+        from_link("kst-34851-4")
+    assert _vastgelegd(fout) == [("document", _sha(XML), "kst-34851-4"), ("metadata", _sha(ander), "kst-34851-4")]
+
+    # Een 404 heeft een foutpagina en geen metadata: alleen de tekst blijft over.
+    _netwerk(monkeypatch, **tekst, **{f"{BASIS}/kst-34851-4/metadata.xml": _Antwoord(404, b"<html>weg</html>")})
+    with pytest.raises(ConversionError, match="metadata van kst-34851-4 is niet op te halen") as fout:
+        from_link("kst-34851-4")
+    assert _vastgelegd(fout) == [("document", _sha(XML), "kst-34851-4")]
+
+    # Ook als de verbinding tussen de twee verzoeken wegvalt.
+    class _Valt(_Sessie):
+        def get(self, url, timeout=None):
+            if url.endswith("metadata.xml"):
+                raise OSError("verbinding weg")
+            return super().get(url, timeout)
+    monkeypatch.setattr(net, "documents", lambda: _Valt(tekst))
+    with pytest.raises(OSError) as fout:
+        from_link("kst-34851-4")
+    assert _vastgelegd(fout) == [("document", _sha(XML), "kst-34851-4")]
+
+
+def test_een_weigering_zonder_bytes_draagt_geen_bronnen(monkeypatch):
+    _netwerk(monkeypatch)
+    with pytest.raises(ConversionError) as fout:
+        from_link("blg-1014762")
+    assert _vastgelegd(fout) == []
