@@ -3,6 +3,21 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 17 december 2026 — Amendementen in een Kamerstuk (kb WP-152, deel A1)
+
+Elk amendement werd geweigerd op `<amendement>`. Een census over twintig stukken (de ontwerpset-PS van de kennisbank en tien nieuwe getuigen)
+besliste wat er gebouwd werd: alleen wat in twee of meer stukken staat.
+
+- **`sources/op_wettekst.py`** (nieuw): een amendement met zijn onderdelen (`amendement-lid`, `I In artikel I …`), de wijzigingen
+  (`1. Het tweede lid vervalt.`), de toelichting en de ondertekening. Geciteerde tekst van een andere wet (alles in een `<wijziging>`)
+  is altijd een gewone alinea, ook een artikelkop of een lid; een alinea die met `#`, `>`, `-`, `+` of `*` en een spatie begint,
+  krijgt een backslash. De vorm staat in `patronen.md` §4 van de kennisbank.
+- Een `tussennummer`, een `afdeling` en een `wijziging` buiten een amendement of voorstel weigeren met hun naam: de census vond ze niet.
+  De nota's van wijziging zijn gewone tekst met tussenkoppen en kwamen al door.
+- Wat al doorkwam, verandert niet: 67 van 67 bewaarde bronnen geven dezelfde raw en hetzelfde zijbestand; 37 van 39 weigeringen dezelfde
+  melding, de andere twee zijn de amendementen.
+- Tests: `tests/test_op_wettekst.py` (nieuw), met de fixtures in `tests/fixtures/op/wettekst/`, letterlijk ook in de kennisbank.
+
 ## 16 december 2026 — Superscript, index, margetekst en lijsttypen in een Kamerstuk (kb WP-150)
 
 Een brief met `CO2` of `m²` werd geweigerd, net als elke voorhangbrief en de memorie bij een begroting. Een census over 24 verse stukken

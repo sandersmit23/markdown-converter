@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie><metadata/><kamerstuk>
+ <dossier><dossiernummer><dossiernr>36 003</dossiernr></dossiernummer><titel>Wijziging van de Weegwet</titel></dossier>
+ <stuk><stuknr>Nr. <ondernummer>2</ondernummer></stuknr><titel>VOORSTEL VAN WET</titel>
+  <voorstel-wet>
+   <aanhef><wij>Wij, Koning van de proef.</wij><considerans><considerans.al>Alzo het wenselijk is;</considerans.al></considerans>
+    <afkondiging><al>Zo is het:</al></afkondiging></aanhef>
+   <wettekst>
+    <wijzig-artikel status="goed"><kop><label>ARTIKEL</label><nr>I</nr><titel>(WIJZIGING WEEGWET)</titel></kop>
+     <wat>De Weegwet wordt als volgt gewijzigd:</wat>
+     <wijzig-lid><lidnr>A</lidnr><wat>Na artikel 5 worden twee artikelen ingevoegd, luidende:</wat>
+      <wijziging><artikel status="goed"><kop><label>Artikel</label><nr>1.</nr><titel>Het gewicht</titel></kop>
+        <lid status="goed"><lidnr>1.</lidnr><al>Het gewicht is heel.<noot id="n1" type="voet"><noot.nr>1</noot.nr><noot.al>Een noot in een citaat.</noot.al></noot></al></lid>
+        <lid status="goed"><lidnr>2.</lidnr><al>Het omvat:</al><lijst type="expliciet" level="single" nr-sluiting="."><li><li.nr>a.</li.nr><al>de kilo;</al>
+          <lijst type="expliciet" level="single"><li><li.nr>–</li.nr><al>ook een halve;</al></li></lijst></li><li><li.nr>b.</li.nr><al>het ons.</al></li></lijst></lid></artikel>
+       <artikel status="goed"><kop><nr>ARTIKEL 6</nr></kop><al># is geen kop.</al><al>&gt; 5 kilo is zwaar.</al><al>- 3 graden is koud.</al></artikel></wijziging></wijzig-lid>
+     <wijzig-lid><lidnr>B</lidnr><wat>Artikel 7 vervalt.</wat></wijzig-lid>
+     <wijzig-lid><lidnr>C</lidnr><wat>Artikel 8 wordt als volgt gewijzigd:</wat>
+      <wijziging><nr>1.</nr><wat>Het eerste lid vervalt.</wat></wijziging>
+      <wijziging><nr>2.</nr><wat>Er wordt een begrip toegevoegd, luidende:</wat><artikeltekst><definitielijst nr-sluiting="."><definitie-item><li.nr>c.</li.nr><term>schaal:</term><definitie><al>het bord van een balans.</al></definitie></definitie-item></definitielijst></artikeltekst></wijziging></wijzig-lid>
+     <wijzig-lid><lidnr>D</lidnr><wat>Na hoofdstuk IIB wordt een hoofdstuk ingevoegd, luidende:</wat>
+      <wijziging><wijzig-divisie><kop><label>HOOFDSTUK</label><nr>IIC.</nr><titel>DE SCHAAL</titel></kop><artikel status="goed"><kop><label>Artikel</label><nr>9</nr></kop><al>Er is een schaal.</al></artikel></wijzig-divisie></wijziging></wijzig-lid>
+    </wijzig-artikel>
+    <wijzig-artikel status="goed"><kop><label>ARTIKEL</label><nr>II</nr></kop><wat>In de IJkwet wordt na artikel 2 een zin ingevoegd:</wat>
+     <wijziging><artikeltekst><al>Een losse zin.</al></artikeltekst></wijziging></wijzig-artikel>
+    <artikel status="goed"><kop><label>ARTIKEL</label><nr>III</nr></kop><al>Deze wet treedt morgen in werking.</al></artikel>
+   </wettekst>
+   <voorstel-sluiting><slotformulering><al>Lasten en bevelen.</al></slotformulering>
+    <ondertekening><functie>De Minister van Maten,</functie></ondertekening></voorstel-sluiting>
+  </voorstel-wet></stuk>
+</kamerstuk></officiele-publicatie>

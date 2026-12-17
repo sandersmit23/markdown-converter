@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie><metadata/><kamerstuk>
+ <dossier><dossiernummer><dossiernr>36 002</dossiernr></dossiernummer><titel>Regels over het wegen</titel></dossier>
+ <stuk><stuknr>Nr. <ondernummer>2</ondernummer></stuknr><titel>VOORSTEL VAN WET</titel>
+  <voorstel-wet>
+   <aanhef><wij>Wij, Koning van de proef.</wij>
+    <considerans><considerans.al>Allen die dit lezen, saluut!</considerans.al><considerans.al>Alzo het wenselijk is te wegen;</considerans.al></considerans>
+    <afkondiging><al>Zo is het, dat Wij goedvinden:</al></afkondiging></aanhef>
+   <wettekst>
+    <hoofdstuk><kop><label>HOOFDSTUK</label><nr>1</nr><titel>ALGEMEEN</titel></kop>
+     <artikel status="goed"><kop><label>Artikel</label><nr>1.</nr><titel>Definities</titel></kop>
+      <al>In deze wet wordt verstaan onder:</al>
+      <definitielijst type="ongemarkeerd" nr-sluiting="."><definitie-item><term>balans:</term><definitie><al>een toestel om te wegen;</al></definitie></definitie-item>
+       <definitie-item><li.nr>b.</li.nr><term>last:</term><definitie><al>wat op de balans ligt.</al></definitie></definitie-item></definitielijst></artikel>
+     <artikel status="goed"><kop><label>Artikel</label><nr>2</nr></kop>
+      <lid status="goed"><lidnr>1.</lidnr><al>Wie weegt, meldt dat.<noot id="n1" type="voet"><noot.nr>1</noot.nr><noot.al>Zie het ijkbesluit.</noot.al></noot></al></lid>
+      <lid status="goed"><lidnr>2.</lidnr><al>De melding bevat:</al>
+       <lijst type="expliciet" level="single" nr-sluiting="."><li><li.nr>a.</li.nr><al>de last;</al></li><li><li.nr>b.</li.nr><al>de plaats, te weten:</al>
+        <lijst type="expliciet" level="single" nr-sluiting="°."><li><li.nr>1°.</li.nr><al>de straat.</al></li></lijst></li></lijst></lid></artikel>
+    </hoofdstuk>
+    <hoofdstuk><kop><label>HOOFDSTUK</label><nr>2</nr><titel>TOEZICHT</titel></kop>
+     <paragraaf><kop><label>Paragraaf</label><nr>2.1</nr><titel>De ijkmeester</titel></kop>
+      <artikel status="goed"><kop><label>Artikel</label><nr>3a.</nr><titel>Taak</titel></kop><al>Er is een ijkmeester.</al></artikel>
+     </paragraaf>
+     <wijzig-artikel status="goed"><kop><label>Artikel</label><nr>4.</nr><titel>Samenloop</titel></kop>
+      <wijziging><nr>1.</nr><wat>Het eerste voorstel vervalt.</wat></wijziging>
+      <wijziging><nr>2.</nr><wat>Er wordt een lid toegevoegd, luidende:</wat><artikeltekst><lid><lidnr>7.</lidnr><al>Een lid van een andere wet.</al></lid></artikeltekst></wijziging>
+     </wijzig-artikel>
+    </hoofdstuk>
+   </wettekst>
+   <voorstel-sluiting><slotformulering><al>Lasten en bevelen dat deze zal worden geplaatst.</al></slotformulering><label>Gegeven</label>
+    <ondertekening><functie>De Minister van Maten,</functie></ondertekening></voorstel-sluiting>
+  </voorstel-wet></stuk>
+</kamerstuk></officiele-publicatie>

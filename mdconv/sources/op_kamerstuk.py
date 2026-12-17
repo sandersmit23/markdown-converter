@@ -2,7 +2,7 @@
 
 Verhuisd uit `officiele_bekendmakingen.py` (kb WP-150): die houdt het ophalen, de metadata, de identiteit en de keuze op
 de wortel; hier staat wat er in het stuk staat. Wettekst, Kamervragen en Handelingen krijgen elk een module ernaast
-(PS6 tot en met PS8 van kb-plan 9). Deze module importeert de façade niet: `op_zoek.py` importeert haar al, en dat
+(PS6 tot en met PS8 van kb-plan 9); wettekst staat sinds kb WP-152 in `op_wettekst.py`. Deze module importeert de façade niet: `op_zoek.py` importeert haar al, en dat
 zou een kring worden.
 """
 
@@ -12,6 +12,7 @@ import re
 from collections import Counter
 
 from ..errors import ConversionError
+from . import op_wettekst
 from . import xml_gedeeld as xg
 
 # Elementen zonder eigen betekenis in de uitvoer: de kinderen tellen.
@@ -187,6 +188,10 @@ class _Lezer:
                 self.margetekst(kind)
             elif naam == "plaatje":
                 self.plaatje(kind)
+            elif naam == "amendement":
+                # Een `wijziging` buiten een amendement of voorstel blijft een weigering: in geen van de vijf nota's van
+                # wijziging van de census (kb WP-152) staat er een.
+                op_wettekst.amendement(self, kind, diepte)
             elif naam == "kop":
                 # Een kop buiten een divisie of bijlage hoort bij het stuk zelf; die staat er niet.
                 raise ConversionError("Een kop buiten een divisie of bijlage; omzetting geweigerd.")

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie><metadata/><kamerstuk>
+ <dossier><dossiernummer><dossiernr>36 003</dossiernr></dossiernummer><titel>Wijziging van de Weegwet</titel></dossier>
+ <stuk><stuknr>Nr. <ondernummer>9</ondernummer></stuknr><titel>AMENDEMENT VAN HET LID BALANS</titel>
+  <datumtekst>Ontvangen <datum isodatum="2026-03-05">5 maart 2026</datum></datumtekst>
+  <amendement><al>De ondergetekende stelt het volgende amendement voor:</al>
+   <amendement-lid><lidnr>I</lidnr><wat>In artikel I, onderdeel A, wordt artikel 1 als volgt gewijzigd:</wat>
+    <wijziging><nr>1.</nr><wat>In het eerste lid vervalt «heel».</wat></wijziging>
+    <wijziging><nr>2.</nr><wat>Er worden onderdelen toegevoegd, luidende:</wat><artikeltekst><lijst type="expliciet" level="single" nr-sluiting="."><li><li.nr>c.</li.nr><al>het pond;</al></li></lijst></artikeltekst></wijziging></amendement-lid>
+   <amendement-lid><lidnr>II</lidnr><wat>Na artikel I, onderdeel B, wordt een onderdeel ingevoegd, luidende:</wat>
+    <wijziging><wijzig-lid><lidnr>Ba</lidnr><wat>Aan artikel 7 wordt een lid toegevoegd, luidende:</wat>
+     <wijziging><artikeltekst><lid><lidnr>6.</lidnr><al>Een pond is een half kilo.</al></lid></artikeltekst></wijziging></wijzig-lid></wijziging></amendement-lid>
+   <wijziging><wat>In artikel III wordt «morgen» vervangen door «later».</wat></wijziging>
+   <divisie opmaak="default"><kop kopopmaak="vet"><titel>Toelichting</titel></kop>
+    <al>Het pond hoort erbij.<noot id="n1" type="voet"><noot.nr>1</noot.nr><noot.al>Zie de markt.</noot.al></noot></al></divisie>
+   <tekst-sluiting><ondertekening><naam><achternaam>Balans</achternaam></naam></ondertekening></tekst-sluiting></amendement></stuk>
+</kamerstuk></officiele-publicatie>
