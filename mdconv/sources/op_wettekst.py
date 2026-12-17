@@ -1,6 +1,6 @@
 """Wettekst in een Kamerstuk: het amendement en het voorstel van wet (kb WP-152, besluit 9.18 van kb-plan 9).
 
-`op_kamerstuk.py` leest het stuk en geeft `<amendement>` en `<voorstel-wet>` hierheen, met zichzelf als argument: de inline tekst,
+`op_kamerstuk.py` leest het stuk en geeft `<amendement>` (A1) en `<voorstel-wet>` (A2) hierheen, met zichzelf als argument: de inline tekst,
 de noten en de zelfcontrole blijven daar. Deze module importeert haar niet, want dat zou een kring zijn.
 
 Het ene onderscheid dat hier telt: tekst van het stuk zelf, of geciteerde tekst van een andere wet. Beide gebruiken `<artikel>` en
@@ -169,5 +169,123 @@ def amendement(lezer, el, diepte: int) -> None:
             _onderdeel(lezer, kind)
         elif naam in ("divisie", "tekst-sluiting"):
             lezer.lees([kind], diepte)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+# -- het voorstel van wet: tekst van het stuk zelf ---------------------------
+
+# Containers boven een artikel. `afdeling`, `boek`, `titeldeel` en `sub-paragraaf` stonden in geen van de twintig stukken van de census.
+_CONTAINERS = ("hoofdstuk", "paragraaf")
+
+
+def voorstel(lezer, el, diepte: int) -> None:
+    """Een `<voorstel-wet>`: aanhef, wettekst en sluiting. Een artikel zonder hoofdstuk is `##`, onder een container één niveau dieper."""
+    for kind in _kinderen(el):
+        naam = _kort(kind)
+        if naam == "aanhef":
+            _aanhef(lezer, kind)
+        elif naam == "wettekst":
+            _wettekst(lezer, kind, diepte + 2)
+        elif naam == "voorstel-sluiting":
+            _sluiting(lezer, kind)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+def _aanhef(lezer, el) -> None:
+    """`wij`, elke `considerans.al` en de alinea's van de `afkondiging`: elk een alinea, zoals de BWB-route een wet opent."""
+    for kind in _kinderen(el):
+        naam = _kort(kind)
+        if naam == "wij":
+            _alinea(lezer, kind)
+        elif naam in ("considerans", "afkondiging"):
+            for al in _kinderen(kind):
+                if _kort(al) not in ("considerans.al", "al"):
+                    lezer.uit.markeer_onbekend(_kort(al))
+                _alinea(lezer, al)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+def _sluiting(lezer, el) -> None:
+    """`slotformulering`, `label` (`Gegeven`) en elke `ondertekening`: alinea's, een ondertekening op één regel."""
+    for kind in _kinderen(el):
+        naam = _kort(kind)
+        if naam == "slotformulering":
+            for al in _kinderen(kind):
+                if _kort(al) != "al":
+                    lezer.uit.markeer_onbekend(_kort(al))
+                _alinea(lezer, al)
+        elif naam in ("label", "ondertekening"):
+            _alinea(lezer, kind)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+def _kop(lezer, el, niveau: int) -> list:
+    """De kop van een eigen hoofdstuk, paragraaf of artikel: `label nr titel` met één spatie, zonder toegevoegd leesteken.
+
+    Het nummer staat er zoals de bron het geeft (`1.`, `I`, `3a.`), en een titel tussen haakjes ook (`ARTIKEL I (WIJZIGING WET
+    LUCHTVAART)`). In alle twintig stukken heeft een eigen kop een label en een nummer; zonder een van beide is het niet gemeten.
+    """
+    kinderen = _kinderen(el)
+    if not kinderen or _kort(kinderen[0]) != "kop":
+        raise _vorm(el, "zonder kop")
+    delen = _kinderen(kinderen[0])
+    if [_kort(k) for k in delen] not in (["label", "nr"], ["label", "nr", "titel"]):
+        raise _vorm(el, f"kop met {[_kort(k) for k in delen]}")
+    lezer.uit.blok(f"{'#' * min(niveau, 6)} " + " ".join(t for t in (lezer.inline(d) for d in delen) if t))
+    lezer.koppen += 1
+    return kinderen[1:]
+
+
+def _wettekst(lezer, el, niveau: int) -> None:
+    for kind in _kinderen(el):
+        naam = _kort(kind)
+        if naam in _CONTAINERS:
+            _wettekst(lezer, _Rest(kind, _kop(lezer, kind, niveau)), niveau + 1)
+        elif naam == "artikel":
+            _artikel(lezer, kind, niveau)
+        elif naam == "wijzig-artikel":
+            _wijzigartikel(lezer, kind, niveau)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+def _artikel(lezer, el, niveau: int) -> None:
+    """Een eigen artikel: alinea's, leden (`- 1. tekst`), een lijst (`a. tekst`, zonder anker) en een definitielijst."""
+    for kind in _kop(lezer, el, niveau):
+        naam = _kort(kind)
+        if naam == "al":
+            _alinea(lezer, kind)
+        elif naam == "lid":
+            lidnr, al, rest = _genummerd(kind, "lidnr", "al")
+            lezer.uit.blok(f"- {lezer.inline(lidnr)} {lezer.inline(al)}")
+            for deel in rest:
+                if _kort(deel) == "lijst":
+                    lezer.lijst(deel)
+                elif _kort(deel) == "al":
+                    _alinea(lezer, deel)
+                else:
+                    lezer.uit.markeer_onbekend(_kort(deel))
+        elif naam == "lijst":
+            lezer.lijst(kind)
+        elif naam == "definitielijst":
+            _definitielijst(lezer, kind)
+        else:
+            lezer.uit.markeer_onbekend(naam)
+
+
+def _wijzigartikel(lezer, el, niveau: int) -> None:
+    """Een wijzigingsartikel: de opdracht (`wat`), de onderdelen (`A`, `B`) en de wijzigingen; alles daaronder is citaat."""
+    for kind in _kop(lezer, el, niveau):
+        naam = _kort(kind)
+        if naam == "wat":
+            _alinea(lezer, kind)
+        elif naam == "wijzig-lid":
+            _onderdeel(lezer, kind)
+        elif naam == "wijziging":
+            _wijziging(lezer, kind)
         else:
             lezer.uit.markeer_onbekend(naam)

@@ -36,7 +36,7 @@ def vervang(naam: str, oud: str, nieuw: str) -> bytes:
     return xml.replace(oud, nieuw).encode("utf-8")
 
 
-@pytest.mark.parametrize("naam", ["amendement"])
+@pytest.mark.parametrize("naam", ["amendement", "voorstel", "wijzigingswet"])
 def test_de_raw_is_byte_voor_byte_de_afgesproken_vorm(naam):
     assert zet_om(naam) == (MAP / f"{naam}.md").read_text(encoding="utf-8")
 
@@ -81,3 +81,31 @@ def test_een_wijziging_buiten_een_amendement_of_voorstel_weigert():
     xml = re.sub(r"<amendement-lid>.*</amendement-lid>", "", xml, flags=re.S)
     with pytest.raises(ConversionError, match=r"\(wijziging\)"):
         zet_om("amendement", xml.encode("utf-8"))
+
+
+def test_in_een_voorstel_zijn_alleen_de_eigen_onderdelen_kop_of_lid():
+    """Een geciteerd artikel (`Artikel 1. Het gewicht`, `ARTIKEL 6`, `HOOFDSTUK IIC.`) en zijn leden blijven alinea's."""
+    regels = zet_om("wijzigingswet").split("\n")
+    assert [r for r in regels if re.match(r"#|- ", r)] == [
+        "# 36 003 Wijziging van de Weegwet. Nr. 2 VOORSTEL VAN WET", "## ARTIKEL I (WIJZIGING WEEGWET)", "## ARTIKEL II", "## ARTIKEL III"]
+    assert {"Artikel 1. Het gewicht", "ARTIKEL 6", "HOOFDSTUK IIC. DE SCHAAL", "1. Het gewicht is heel.[^1]"} <= set(regels)
+    eigen = zet_om("voorstel").split("\n")
+    assert [r for r in eigen if re.match(r"#|- ", r)][1:] == [
+        "## HOOFDSTUK 1 ALGEMEEN", "### Artikel 1. Definities", "### Artikel 2", "- 1. Wie weegt, meldt dat.[^1]", "- 2. De melding bevat:",
+        "## HOOFDSTUK 2 TOEZICHT", "### Paragraaf 2.1 De ijkmeester", "#### Artikel 3a. Taak", "### Artikel 4. Samenloop"]
+
+
+@pytest.mark.parametrize("oud, nieuw, reden", [
+    ('<artikel status="goed"><kop><label>Artikel</label><nr>3a.</nr>', '<afdeling/><artikel status="goed"><kop><label>Artikel</label><nr>3a.</nr>',
+     r"\(afdeling\)"),
+    ('<kop><label>Artikel</label><nr>2</nr></kop>', '<kop><nr>2</nr></kop>', r"kop met \['nr'\]"),
+    ('<lid status="goed"><lidnr>1.</lidnr>', '<lid status="goed">', r"lid in een niet gemeten vorm"),
+    ('<wijziging><nr>1.</nr>', '<tussennummer>1</tussennummer><wijziging><nr>1.</nr>', r"\(tussennummer\)"),
+    ('<al>Er is een ijkmeester.</al>', '<table/>', r"\(table\)"),
+    ('<label>Gegeven</label>', '<label>Gegeven</label><plaats>Den Haag</plaats>', r"\(plaats\)"),
+    ('</definitie-item></definitielijst>', '</definitie-item><definitie-item><term>x</term></definitie-item></definitielijst>',
+     r"definitielijst in een niet gemeten vorm"),
+])
+def test_wat_in_een_voorstel_niet_gemeten_is_weigert_met_de_naam(oud, nieuw, reden):
+    with pytest.raises(ConversionError, match=reden):
+        zet_om("voorstel", vervang("voorstel", oud, nieuw))

@@ -3,6 +3,18 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 17 december 2026 — Het voorstel van wet in een Kamerstuk (kb WP-152, deel A2)
+
+Elk voorstel van wet werd geweigerd op `<voorstel-wet>`. Nu: de aanhef en de sluiting als alinea's, een hoofdstuk, paragraaf en artikel van het
+voorstel als kop `label nr titel` met het nummer zoals de bron het geeft (`### Artikel 1. Definities`, `## ARTIKEL I (WIJZIGING WET
+LUCHTVAART)`), een lid als `- 1. tekst`, een lijst zoals elke lijst in een Kamerstuk, een definitielijst als één alinea per begrip. Wat een
+wijzigingsartikel citeert, blijft alinea's (zie A1).
+
+- Een `afdeling`, een kop zonder label of nummer, een lid zonder nummer en een tabel in een artikel weigeren met hun naam.
+- Van de tien voorstellen van de census komen er tien door de converter; kst-37035-A-1 strandt daarna in de kennisbank op zijn tabellen met
+  twee koplagen. Wat al doorkwam, verandert niet (67 van 67).
+- `tests/test_officiele_bekendmakingen.py`: de weigering op `<voorstel-wet>` is bewust vervangen door die op een onbekend element erin.
+
 ## 17 december 2026 — Amendementen in een Kamerstuk (kb WP-152, deel A1)
 
 Elk amendement werd geweigerd op `<amendement>`. Een census over twintig stukken (de ontwerpset-PS van de kennisbank en tien nieuwe getuigen)

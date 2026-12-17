@@ -179,8 +179,9 @@ def test_metadata_must_name_the_requested_publication(monkeypatch):
 @pytest.mark.parametrize("wijziging, reden", [
     (lambda x: x.replace(b"<al>Hieronder staat het advies.</al>", b"<al>Hieronder <blink>staat</blink> het advies.</al>"),
      "zonder eigen behandeling binnen een alinea \\(blink\\)"),
+    # Sinds kb WP-152 komt een voorstel van wet door (`tests/test_op_wettekst.py`); een onbekend element erin weigert met zijn naam.
     (lambda x: x.replace(b"<tekst-sluiting>", b"<voorstel-wet><al>x</al></voorstel-wet><tekst-sluiting>"),
-     "zonder eigen behandeling \\(voorstel-wet\\)"),
+     "zonder eigen behandeling \\(al\\)"),
     (lambda x: x.replace(b'type="expliciet" start="1" level="single" nr-sluiting="."><li><li.nr>\xe2\x80\x93</li.nr><al>Onderdeel', b'type="impliciet"><li><al>Onderdeel'),
      "zonder eigen teken \\(li.nr\\)"),
     (lambda x: x.replace(b'type="tabel"', b'type="eind"'), "alleen `voet` en `tabel`"),

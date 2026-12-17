@@ -192,6 +192,8 @@ class _Lezer:
                 # Een `wijziging` buiten een amendement of voorstel blijft een weigering: in geen van de vijf nota's van
                 # wijziging van de census (kb WP-152) staat er een.
                 op_wettekst.amendement(self, kind, diepte)
+            elif naam == "voorstel-wet":
+                op_wettekst.voorstel(self, kind, diepte)
             elif naam == "kop":
                 # Een kop buiten een divisie of bijlage hoort bij het stuk zelf; die staat er niet.
                 raise ConversionError("Een kop buiten een divisie of bijlage; omzetting geweigerd.")
