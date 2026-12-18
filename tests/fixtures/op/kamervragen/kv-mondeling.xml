@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie>
+  <metadata><meta name="DC.identifier" content="kv-tk-2100Z00009"/></metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2099-2100</tekstregel>
+      <tekstregel inhoud="documenttype">Kamervragen</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>2100Z00009</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Mondelinge vragen van het lid <naam><achternaam>Pond</achternaam></naam> (XYZ) aan de Minister van Maat en Gewicht, over <kamervraagonderwerp>het bericht «Kilo blijkt ons» <extref doc="https://example.org/kilo" soort="URL" status="actief">(De Waag, 5 mei 2100)</extref></kamervraagonderwerp> (ingezonden <datum isodatum="2100-05-06">6 mei 2100</datum>).</kamervraagomschrijving>
+  </kamervragen>
+</officiele-publicatie>

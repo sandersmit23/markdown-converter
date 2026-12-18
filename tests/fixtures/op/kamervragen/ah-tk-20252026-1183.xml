@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://technische-documentatie.oep.overheid.nl/repository/schemas/op-consolidated/op-consolidated_2014-05-15/xsd/op-xsd-2014-05-15.xsd">
+  <metadata>
+    <meta name="OVERHEIDop.externMetadataRecord" scheme="" content="https://zoek.officielebekendmakingen.nl/ah-tk-20252026-1183/metadata.xml" />
+  </metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2025-2026</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Tweede Kamer der Staten-Generaal</tekstregel>
+      <tekstregel inhoud="kamernummer">2</tekstregel>
+      <tekstregel inhoud="documenttype">
+								Aanhangsel van de Handelingen
+							</tekstregel>
+      <tekstregel inhoud="overig">
+										Vragen gesteld door de leden der Kamer, met de daarop door
+										de regering gegeven antwoorden
+									</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>1183</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Vragen van het lid <naam><achternaam>Vermeer</achternaam></naam> (BBB) aan de Minister van Sociale Zaken en Werkgelegenheid over <kamervraagonderwerp>de juridische status, werking en het gebruik van de webmodule beoordeling arbeidsrelaties voor zzp’ers</kamervraagonderwerp> (ingezonden <datum isodatum="2026-02-02">2 februari 2026</datum>).</kamervraagomschrijving>
+    <kamervraagomschrijving type="antwoord">Mededeling van Minister <naam><achternaam>Aartsen</achternaam></naam> (<organisatie afkorting="SZW">Werk en Participatie</organisatie>) (ontvangen  <datum isodatum="2026-03-02">2 maart 2026</datum>).</kamervraagomschrijving>
+    <vraag>
+      <nr status="officieel">Vraag 1</nr>
+      <al>Herinnert u zich dat u tijdens het commissiedebat Zzp van 18 december 2025 heeft gesteld dat de webmodule «in lijn is gebracht met wet- en regelgeving en ook met geldende jurisprudentie» en dat daarin rekening wordt gehouden met alle gezichtspunten uit het Deliveroo-arrest, inclusief extern ondernemerschap?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 2</nr>
+      <al>Op welke concrete jurisprudentie baseert u de stelling dat de webmodule in lijn is met geldende jurisprudentie?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 3</nr>
+      <al>Op welke wijze past de webmodule de door de Hoge Raad voorgeschreven holistische weging van alle relevante gezichtspunten bij de kwalificatie van arbeidsrelaties toe?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 4</nr>
+      <al>Klopt het dat de webmodule geen expliciete vragen bevat over elementen van extern ondernemerschap, zoals het werken voor meerdere opdrachtgevers, acquisitie en het dragen van ondernemersrisico?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 5</nr>
+      <al>Kunt u de puntentoekenning en wegingssystematiek van de webmodule volledig inzichtelijk maken, inclusief de juridische en beleidsmatige onderbouwing van de aan die systematiek ten grondslag liggende keuzes?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 6</nr>
+      <al>Kunt u bevestigen dat de webmodule binnen de rijksoverheid en andere overheidsorganisaties wordt gebruikt bij de inhuur van zzp’ers?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 7</nr>
+      <al>Hoe verhoudt het gebruik van de webmodule bij de inhuur van zzp’ers door overheidsorganisaties zich tot uw uitspraak in het commissiedebat van 18 december 2025 dat de webmodule een indicatief hulpmiddel is en geen juridisch bindend karakter heeft?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 8</nr>
+      <al>Kunt u bevestigen dat de Belastingdienst de webmodule gebruikt ter ondersteuning van standpunten in (voor)overleg of handhavingscontexten?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 9</nr>
+      <al>Hoe verhoudt het gebruik van de webmodule door de Belastingdienst zich tot het uitgangspunt dat aan de webmodule geen rechten kunnen worden ontleend en dat deze geen juridisch bindend instrument is?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 10</nr>
+      <al>Bent u bekend met eventuele interne juridische adviezen, signalen of aandachtspunten binnen uw ministerie, de Belastingdienst of andere betrokken uitvoeringsorganisaties waarin wordt gewezen op mogelijke spanning tussen de webmodule en recente jurisprudentie over de kwalificatie van arbeidsrelaties?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 11</nr>
+      <al>Op welke wijze zijn dergelijke signalen, indien aanwezig, betrokken bij de ontwikkeling en het gebruik van de webmodule?</al>
+    </vraag>
+    <kamervraagopmerking type="mededeling">
+      <kop>
+        <titel>Mededeling</titel>
+      </kop>
+      <al>Hierbij deel ik u mede dat de beantwoording van de Kamervragen van het lid Vermeer (BBB) over de juridische status, werking en het gebruik van de webmodule beoordeling arbeidsrelatie niet binnen de gestelde termijn van drie weken mogelijk is. Dit vanwege de zorgvuldige afstemming met betrokkenen en de kabinetswissel. Uw Kamer ontvangt de beantwoording zo snel mogelijk.</al>
+    </kamervraagopmerking>
+  </kamervragen>
+</officiele-publicatie>

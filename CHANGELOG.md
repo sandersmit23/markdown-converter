@@ -3,6 +3,20 @@
 Nieuwste bovenaan. De inhoudelijke uitleg staat in `CLAUDE.md`; hier alleen wat er
 veranderde en waarom.
 
+## 18 december 2026 — Kamervragen (kb WP-153, deel A1)
+
+Elke Kamervraag (`ah-tk`, `ah-ek`, `kv-tk`, `kv-ek`) werd geweigerd met "geen enkel <kamerstuk>". Nu zet `op_kamervragen.py` een
+`<kamervragen>` om in de raw-vorm van besluit 9.19 van kb-plan 9: de kopregels als alinea's, de H1 `# <nummer> <omschrijving van de vraag>`,
+de omschrijving van het antwoord als alinea, `## <nr letterlijk>` per vraag en antwoord, een `kamervraagopmerking` (toelichting of mededeling)
+met haar kop als gewone alinea. Het anker zet de kennisbank.
+
+- Census over 28 stukken; gebouwd wat in twee of meer staat. Een ander element weigert met zijn naam.
+- `extra.antwoordstatus` (`beantwoord`, `deels beantwoord`, `niet beantwoord`), geteld in de XML; `OVERHEIDop.aanhangsel` alleen in
+  `extra.metadata` (K3, K4).
+- `_Lezer` kreeg `extra_inline` (leeg in een Kamerstuk) en `op_kamerstuk.afronden()`; wat al doorkwam, verandert niet (85 van 85 byte-gelijk,
+  23 weigeringen met dezelfde melding). De melding voor een andere wortel is letterlijk dezelfde gebleven.
+- 16 van 16 Kamervragen van de census komen door de converter.
+
 ## 17 december 2026 — Het voorstel van wet in een Kamerstuk (kb WP-152, deel A2)
 
 Elk voorstel van wet werd geweigerd op `<voorstel-wet>`. Nu: de aanhef en de sluiting als alinea's, een hoofdstuk, paragraaf en artikel van het

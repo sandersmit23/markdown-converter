@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie>
+  <metadata><meta name="DC.identifier" content="ah-tk-20992100-7"/></metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2099-2100</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Tweede Kamer der Staten-Generaal</tekstregel>
+      <tekstregel inhoud="documenttype">
+        Aanhangsel van de Handelingen
+      </tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>7</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Vragen van het lid <naam><voornaam>A.</voornaam><achternaam>Weegschaal</achternaam></naam> (XYZ) aan de Minister van Maat en Gewicht over <kamervraagonderwerp>het bericht «Weegbruggen wegen <nadruk type="cur">te</nadruk> zwaar»</kamervraagonderwerp> (ingezonden <datum isodatum="2100-01-04">4 januari 2100</datum>).</kamervraagomschrijving>
+    <kamervraagomschrijving type="antwoord">Antwoord van Minister <naam><achternaam>Balans</achternaam></naam> (<organisatie afkorting="MG">Maat en Gewicht</organisatie>) (ontvangen <datum isodatum="2100-02-01">1 februari 2100</datum>).</kamervraagomschrijving>
+    <vraag>
+      <nr status="officieel">Vraag 1</nr>
+      <al>Kent u het bericht over de weegbruggen van 10 m<sup>2</sup>?<noot id="n1" type="voet"><noot.nr>1</noot.nr><noot.al>Dagblad De Waag, 2 januari 2100 (<extref doc="https://example.org/waag" soort="URL" status="actief">example.org/waag</extref>).</noot.al></noot></al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 1</nr>
+      <al>Ja.</al>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 2, 3 en 4</nr>
+      <al>Hoeveel bruggen wegen te zwaar?</al>
+      <al>Wie controleert dat, en hoe vaak?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 2, 3 en 4</nr>
+      <al>De inspectie controleert jaarlijks:</al>
+      <lijst type="expliciet">
+        <li><li.nr>–</li.nr><al>de bruggen op rijkswegen;</al></li>
+        <li><li.nr>–</li.nr><al>de bruggen in havens.</al></li>
+      </lijst>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 5</nr>
+      <al># van de bruggen is onbekend; klopt dat?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 5</nr>
+      <al>Nee.</al>
+    </antwoord>
+    <kamervraagopmerking type="toelichting">
+      <kop kopopmaak="vet"><titel>Toelichting:</titel></kop>
+      <al>Deze vragen vullen eerdere vragen aan (<extref doc="kv-tk-2099Z00001" soort="document" status="actief">2099Z00001</extref>).</al>
+    </kamervraagopmerking>
+  </kamervragen>
+</officiele-publicatie>

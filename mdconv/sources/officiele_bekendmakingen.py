@@ -27,10 +27,10 @@ komt, matcht de kopherkenning niet meer. De tekst verandert er niet door.
 metadata (kb WP-149). Beide kennen meer soorten dan `omzetten()` aankan: een Aanhangsel of een Staatsblad heeft zijn
 naam al, en weigert op zijn wortel.
 
-**Wat er in een Kamerstuk staat**, leest `op_kamerstuk.py`; hier staan het ophalen, de metadata, de identiteit en de keuze
-op de wortel.
+**Wat er in een Kamerstuk staat**, leest `op_kamerstuk.py`, en wat er in een Kamervraag staat `op_kamervragen.py` (kb WP-153); hier
+staan het ophalen, de metadata, de identiteit en de keuze op de wortel.
 
-Wat de route **weigert** in plaats van raadt: een ander worteldocument dan `kamerstuk` (het
+Wat de route **weigert** in plaats van raadt: een ander worteldocument dan `kamerstuk` of `kamervragen` (het
 vocabulaire van Staatsblad en Staatscourant is niet gemeten), een stuk in het oude schema (met die reden), elk element met
 tekst zonder eigen behandeling, een lijst van een ander type dan `expliciet` waarin een `li.nr` ontbreekt, een
 tabel die niet rechthoekig te maken is, een nootmarker zonder definitie, een `nootref` die
@@ -53,7 +53,7 @@ from .. import net
 from ..errors import ConversionError
 from ..herkomst import Herkomst
 from ..source_structure import record_source
-from . import op_herkenning, op_kamerstuk
+from . import op_herkenning, op_kamerstuk, op_kamervragen
 from .op_kamerstuk import _Lezer, _kort  # noqa: F401 - de tests kennen de lezer onder deze naam
 
 _BASIS = "https://zoek.officielebekendmakingen.nl"
@@ -272,7 +272,9 @@ def converteer(data: bytes, metadata_bytes: bytes, pub_id: str,
                **({"afbeeldingen_weggelaten": meta["afbeeldingen_weggelaten"]}
                   if meta["afbeeldingen_weggelaten"] else {}),
                **({"nootcijfers_zonder_noot": meta["nootcijfers_zonder_noot"]}
-                  if meta["nootcijfers_zonder_noot"] else {})},
+                  if meta["nootcijfers_zonder_noot"] else {}),
+               # Alleen bij een Kamervraag (kb WP-153, K3): de stand van het antwoord, geteld in de XML.
+               **({k: meta[k] for k in ("antwoordstatus", "vragen", "antwoorden")} if "antwoordstatus" in meta else {})},
     )
     return markdown, f"Officiële Bekendmakingen • {pub_id}", herkomst
 
@@ -298,7 +300,7 @@ _META_BRON = {
         "datumOntvangst", "datumIndiening", "datumVergadering", "datumOndertekening")}
 _META_LIJST = {"OVERHEID.category": "category", **{
     f"OVERHEIDop.{naam}": naam for naam in (
-        "bijlage", "vraagnummer", "adviesRvS", "behandeldDossier", "ontvanger")}}
+        "bijlage", "vraagnummer", "adviesRvS", "behandeldDossier", "ontvanger", "aanhangsel")}}
 
 
 def lees_metadata(data: bytes, pub_id: str) -> dict:
@@ -387,7 +389,11 @@ def omzetten(data: bytes, metadata: dict) -> tuple[str, dict]:
     root = _wortel(data, "officiele-publicatie", "tekst")
     kinderen = [k for k in root if _kort(k) != "metadata"]
     _weiger_oud_schema(*kinderen)
+    if len(kinderen) == 1 and _kort(kinderen[0]) == "kamervragen":
+        return op_kamervragen.omzetten(kinderen[0])
     if len(kinderen) != 1 or _kort(kinderen[0]) != "kamerstuk":
+        # De melding blijft letterlijk die van vóór kb WP-153: de tests van een Staatsblad en de basislijnen van de kennisbank noemen
+        # haar, en een Kamervraag komt hier niet meer.
         raise ConversionError(
             f"De publicatie bevat {[_kort(k) for k in kinderen]} en geen enkel <kamerstuk>; alleen "
             "Kamerstukken zijn gemeten, en het vocabulaire van andere soorten wordt niet geraden.")

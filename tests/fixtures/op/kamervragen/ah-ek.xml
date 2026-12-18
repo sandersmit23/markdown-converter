@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie>
+  <metadata><meta name="DC.identifier" content="ah-ek-20992100-3"/></metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2099-2100</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Eerste Kamer der Staten-Generaal</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>3</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Vragen van het lid <naam><achternaam>Ons</achternaam></naam> (XYZ) aan de Minister van Maat en Gewicht over <kamervraagonderwerp>de el</kamervraagonderwerp> (ingezonden <datum isodatum="2100-06-01">1 juni 2100</datum>).</kamervraagomschrijving>
+    <kamervraagomschrijving type="antwoord">Antwoord van Minister <naam><achternaam>Balans</achternaam></naam> (ontvangen <datum isodatum="2100-06-20">20 juni 2100</datum>).</kamervraagomschrijving>
+    <vraag>
+      <nr status="officieel">Vraag 1</nr>
+      <al>Hoe lang is een el?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 1</nr>
+      <al>Dat verschilt per stad.<noot id="e1" type="voet"><noot.nr>1</noot.nr><noot.al>Zie de ijkwet van 2099.</noot.al></noot></al>
+    </antwoord>
+  </kamervragen>
+</officiele-publicatie>

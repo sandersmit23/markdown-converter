@@ -40,6 +40,10 @@ _NA_LEESTEKEN = re.compile(rf"[.,;:!?)»”’]\s*{_MACHT}\^\d+\^")
 
 
 class _Lezer:
+    # Elementen die alleen in een andere soort inline tekst zijn (`kamervraagonderwerp` in een Kamervraag, kb WP-153); een subklasse
+    # noemt ze. Leeg in een Kamerstuk, waar ze niet gemeten zijn en een weigering blijven.
+    extra_inline: frozenset = frozenset()
+
     def __init__(self) -> None:
         self.uit = xg.Uitvoer()
         self.noot_labels: dict = {}      # element -> label (lxml houdt de proxy levend zolang we hem bewaren)
@@ -145,6 +149,8 @@ class _Lezer:
                 pass
             elif naam in ("sup", "inf"):
                 delen.append(self._hoog_laag(kind, naam))
+            elif naam in self.extra_inline:
+                delen.append(self._ruw(kind))
             elif naam.startswith("?") or naam == "?":
                 pass
             else:
@@ -440,7 +446,11 @@ def omzetten_stuk(stuk) -> tuple[str, dict]:
     rest = _Ouder(inhoud, None)
     rest._kinderen = [k for k in inhoud if _kort(k) not in ("stuknr", "titel")]
     lezer.lees(rest, 0)
+    return afronden(stuk, lezer)
 
+
+def afronden(stuk, lezer: _Lezer) -> tuple[str, dict]:
+    """De noten onderaan, de controles en de herkomst; voor een Kamerstuk en een Kamervraag gelijk (kb WP-153)."""
     for noot in stuk.iter("noot"):
         label = lezer.noot_labels[noot]
         # Een noot mag uit meer dan één alinea bestaan (`kst-34851-3`: een URL die over twee

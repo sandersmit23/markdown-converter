@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://technische-documentatie.oep.overheid.nl/repository/schemas/op-consolidated/op-consolidated_2014-05-15/xsd/op-xsd-2014-05-15.xsd">
+  <metadata>
+    <meta name="OVERHEIDop.externMetadataRecord" scheme="" content="https://zoek.officielebekendmakingen.nl/ah-tk-20242025-1914/metadata.xml" />
+  </metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2024-2025</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Tweede Kamer der Staten-Generaal</tekstregel>
+      <tekstregel inhoud="kamernummer">2</tekstregel>
+      <tekstregel inhoud="documenttype">
+								Aanhangsel van de Handelingen
+							</tekstregel>
+      <tekstregel inhoud="overig">
+										Vragen gesteld door de leden der Kamer, met de daarop door
+										de regering gegeven antwoorden
+									</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>1914</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Vragen van het lid <naam><voornaam>Emiel van </voornaam><achternaam>Dijk</achternaam></naam> (PVV) aan de Minister van Justitie en Veiligheid over <kamervraagonderwerp>het bericht «XR kondigt aanvallen met boterzuur aan, gemeente Eindhoven laat het begaan; geeft ondernemers tips over ventilatie en EHBO»</kamervraagonderwerp> (ingezonden <datum isodatum="2025-04-11">11 april 2025</datum>).</kamervraagomschrijving>
+    <kamervraagomschrijving type="antwoord">Antwoord van Minister <naam><achternaam>Van Weel</achternaam></naam> (<organisatie afkorting="JenV">Justitie en Veiligheid</organisatie>) (ontvangen <datum isodatum="2025-04-11">11 april 2025</datum>).</kamervraagomschrijving>
+    <vraag>
+      <nr status="officieel">Vraag 1</nr>
+      <al>Bent u bekend met het artikel «XR kondigt aanvallen met boterzuur aan, gemeente Eindhoven laat het begaan; geeft ondernemers tips over ventilatie en EHBO»?<noot id="ID-2025Z07224-d37e55" type="voet"><noot.nr>1</noot.nr><noot.al>GeenStijl, XR kondigt aanvallen met boterzuur aan, gemeente Eindhoven laat het begaan; geeft ondernemers tips over ventilatie en EHBO (<extref soort="URL" doc="http://www.geenstijl.nl/5182546/gekkenhuis?fbclid=IwZXh0bgNhZW0CMTEAAR40jc8kY8hpIp1S3p8oNFnhCwMb9hsA9G_3TAz4azsXkGai8UXlHJ2gaNoh0w_aem_WYM6qHDL4Oeb8PD3gzh4Uw#/comments" status="actief">www.geenstijl.nl/5182546/gekkenhuis?fbclid=<?xpp afbreek?>IwZXh0bgNhZW0CMTEAAR40jc8kY8hpIp1S3p8oNFnhCwMb9hsA9G_3TAz4azs<?xpp afbreek?>XkGai8UXlHJ2gaNoh0w_aem_WYM6qHDL4Oeb8PD3gzh4Uw#/comments</extref>).</noot.al></noot></al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 1</nr>
+      <al>Ja.</al>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 2</nr>
+      <al>Hoe kan het dat de gemeente Eindhoven en de gemeente Gouda aangeven niet preventief in te grijpen wanneer Extinction Rebellion klanten in winkels gaat terroriseren met boterzuur?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 2</nr>
+      <al>Het waar mogelijk faciliteren van een demonstratie en de beoordeling wat wel en niet nodig en mogelijk is aan (preventieve) maatregelen is aan de burgemeester. Hierover vindt afstemming plaats in de lokale driehoek. Het is een lokale aangelegenheid en de burgemeester legt daarover verantwoording af aan de gemeenteraad. Het is dan ook niet aan mij om in deze beoordeling te treden of om daarop vooruit te lopen.</al>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 3, 4 en 5</nr>
+      <al>Deelt u de mening dat het onacceptabel is dat deze gemeentes de verantwoordelijkheid voor het beschermen van winkelende burgers afschuift op de winkeliers, die geen bevoegdheden hebben om hier daadwerkelijk tegen op te treden?</al>
+      <al>Deelt u de mening dat «demonstraties» waarbij gedreigd wordt met terreur, zoals het besmeuren van mensen met boterzuur, waarbij de organisatoren zelfs aangeven zelf de door hun acties benodigde EHBO te zullen regelen en de burgemeester aangeeft het gebruik van boterzuur niet te kunnen voorkomen, bij voorbaat altijd verboden moeten worden? Zo nee, waarom bent u van mening dat er niet eens een degelijke inspanning zou moeten worden geleverd om de veiligheid van burgers en personeel te waarborgen?</al>
+      <al>Wat gaat u doen om ervoor te zorgen dat deze gewelddadige «demonstraties» alsnog geen doorgang zullen vinden, om daarmee onschuldige burgers en medewerkers te beschermen tegen de terreur van Extinction Rebellion?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 3, 4 en 5</nr>
+      <al>Het gebruik van een chemische stof om een punt te maken keur ik ten zeerste af, zeker omdat is gebleken dat bij eerdere vergelijkbare acties mensen onwel zijn geworden. Maak je punt zonder anderen in gevaar te brengen.</al>
+      <al>Het waar mogelijk faciliteren van een demonstratie en de beoordeling wat wel en niet nodig en mogelijk is aan (preventieve) maatregelen is aan de burgemeester. Hierover vindt afstemming plaats in de lokale driehoek. Het is een lokale aangelegenheid en de burgemeester legt daarover verantwoording af aan de gemeenteraad. Het is dan ook niet aan mij om in deze beoordeling te treden of om daarop vooruit te lopen.</al>
+      <al>In algemene zin vind ik dat demonstreren moet gebeuren binnen de grenzen van de wet. Geweld gebruiken of intimidatie hoort daar niet bij, dus ook het gebruik van boterzuur niet. Het jaagt mensen angst aan en tast het gevoel van veiligheid aan. Ik sta dan ook achter burgemeesters die maatregelen treffen om de gezondheid van mensen te beschermen, bijvoorbeeld door voorwaarden te stellen aan deze demonstraties met boterzuur.</al>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 6 en 7</nr>
+      <al>Deelt u de mening dat het te bizar voor woorden is dat bij wet verboden acties en handelingen niet voorkomen worden, maar de gemeentes daarentegen winkeliers wijzen op het handhaven van hun eigen huisregels?</al>
+      <al>Hoe garandeert u, als Minister van Justitie en <nadruk type="cur">VEILIGHEID</nadruk>, dat de veiligheid van winkeliers, personeel en burgers ten alle tijden gewaarborgd blijft?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 6 en 7</nr>
+      <al>Demonstreren moet gebeuren binnen de grenzen van de wet. Geweld gebruiken of intimidatie hoort daar niet bij, dus ook het gebruik van boterzuur niet. Het jaagt mensen angst aan en tast het gevoel van veiligheid aan. Ik sta dan ook achter burgemeesters die maatregelen treffen om de gezondheid van mensen te beschermen, bijvoorbeeld door voorwaarden te stellen aan deze demonstraties met boterzuur.</al>
+      <al>Winkeliers, personeel en burgers mogen last ondervinden van een demonstratie, maar mogen nooit gevaar lopen of opzettelijk blootgesteld worden aan een chemische stof om hun punt te maken. Politiemedewerkers, hulpverleners en andere personen moeten daarnaast veilig hun werk kunnen doen, zonder dat zij te maken krijgen met agressie en geweld in welke vorm dan ook. Acties en een manier van actievoeren waarbij burgers, politiemedewerkers of wie dan ook in gevaar komen mag nooit normaal worden.</al>
+      <al>Het waar mogelijk faciliteren van een demonstratie en de beoordeling wat wel en niet nodig en mogelijk is aan (preventieve) maatregelen is aan de burgemeester. Hierover vindt afstemming plaats in de lokale driehoek. Het is een lokale aangelegenheid en de burgemeester legt daarover verantwoording af aan de gemeenteraad. Het is dan ook niet aan mij om in deze beoordeling te treden of om daarop vooruit te lopen. Daarnaast is het aan het Openbaar Ministerie en uiteindelijk de rechter om te bepalen of er in een bepaald geval sprake is van een strafbaar feit.</al>
+    </antwoord>
+    <vraag>
+      <nr status="officieel">Vraag 8</nr>
+      <al>Kunt u gezien de imminente dreiging die uitgaat van deze «demonstratie» deze vragen voor vrijdag 11 april voor 18:00 beantwoorden?</al>
+    </vraag>
+    <antwoord>
+      <nr status="officieel">Antwoord 8</nr>
+      <al>Ja.</al>
+    </antwoord>
+    <kamervraagopmerking type="toelichting">
+      <kop kopopmaak="vet">
+        <titel>Toelichting:</titel>
+      </kop>
+      <al>Deze vragen dienen ter aanvulling op eerdere vragen terzake van het lid Wijen-Nass (BBB), ingezonden 10 april 2025 (vraagnummer <extref doc="kv-tk-2025Z07061" soort="document" status="actief">2025Z07061</extref>) en van het lid Michon-Derkzen (VVD), ingezonden 10 april 2025 (vraagnummer <extref doc="kv-tk-2025Z07063" soort="document" status="actief">2025Z07063</extref>).</al>
+    </kamervraagopmerking>
+  </kamervragen>
+</officiele-publicatie>

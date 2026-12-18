@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie>
+  <metadata><meta name="DC.identifier" content="ah-tk-20992100-8"/></metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2099-2100</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Tweede Kamer der Staten-Generaal</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>8</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Vragen van het lid <naam><achternaam>Gewicht</achternaam></naam> (XYZ) aan de Minister van Maat en Gewicht over <kamervraagonderwerp>de ijk van weegschalen</kamervraagonderwerp> (ingezonden <datum isodatum="2100-03-01">1 maart 2100</datum>).</kamervraagomschrijving>
+    <kamervraagomschrijving type="antwoord">Mededeling van Minister <naam><achternaam>Balans</achternaam></naam> (ontvangen <datum isodatum="2100-03-22">22 maart 2100</datum>).</kamervraagomschrijving>
+    <vraag>
+      <nr status="officieel">Vraag 1</nr>
+      <al>Wanneer is de ijk voor het laatst herzien?</al>
+    </vraag>
+    <vraag>
+      <nr status="officieel">Vraag 2</nr>
+      <al>Bent u bereid haar te herzien?</al>
+    </vraag>
+    <kamervraagopmerking type="mededeling">
+      <kop><titel>Mededeling</titel></kop>
+      <al>De vragen kunnen niet binnen de termijn van drie weken worden beantwoord.</al>
+    </kamervraagopmerking>
+  </kamervragen>
+</officiele-publicatie>

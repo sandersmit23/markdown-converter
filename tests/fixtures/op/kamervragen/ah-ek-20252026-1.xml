@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:noNamespaceSchemaLocation="http://technische-documentatie.oep.overheid.nl/repository/schemas/op-consolidated/op-consolidated_2014-05-15/xsd/op-xsd-2014-05-15.xsd">
+   <metadata>
+      <meta name="DC.identifier" scheme="OVERHEIDop.ParlID" content="ah-ek-20252026-1"/>
+      <meta name="OVERHEIDop.configuratie" scheme=""
+            content="https://repository.officiele-overheidspublicaties.nl/MasterConfiguraties/MC-OEP-KamervragenAanhangsel-Web/1.9/xml/MC-OEP-KamervragenAanhangsel-Web.xml"/>
+      <meta name="DC.type" scheme="OVERHEIDop.AanhangselTypen" content="Antwoord"/>
+      <meta name="DCTERMS.alternative" scheme="" content=""/>
+      <meta name="OVERHEIDop.vergaderjaar" scheme="" content="2025-2026"/>
+      <meta name="DC.creator" scheme="OVERHEID.StatenGeneraal"
+            content="Eerste Kamer der Staten-Generaal"/>
+      <meta name="DC.type" scheme="OVERHEIDop.Parlementair"
+            content="Aanhangsel van de Handelingen"/>
+      <meta name="DCTERMS.issued" scheme="DCTERMS.W3CDTF" content="2025-09-19"/>
+      <meta name="DCTERMS.available" scheme="DCTERMS.W3CDTF" content="2025-09-24"/>
+      <meta name="DCTERMS.language" scheme="DCTERMS.RFC4646" content="nl"/>
+      <meta name="DC.type" scheme="OVERHEID.Informatietype" content="officiële publicatie"/>
+      <meta name="OVERHEIDop.publicationName" scheme="" content="Kamervragen (Aanhangsel)"/>
+      <meta name="OVERHEID.organisationType" scheme="OVERHEID.Organisatietype"
+            content="staten generaal"/>
+      <meta name="OVERHEID.category" scheme="OVERHEID.TaxonomieBeleidsagenda"
+            content="Internationaal | Internationale samenwerking"/>
+      <meta name="OVERHEIDop.versieInformatie" content=""/>
+      <meta name="OVERHEIDop.vraagnummer" scheme="" content="242507"/>
+      <meta name="OVERHEIDop.indiener" scheme="" content="Dittrich"/>
+      <meta name="DC.title"
+            content="Vragen van het lid Dittrich (D66) op 23 juni 2025 medegedeeld aan de Minister van Justitie en Veiligheid over de hoogbejaarde Nederlander Jaitsen Singh (geboren in 1944) die ruim 41 jaar gedetineerd is in de Verenigde Staten."/>
+      <meta name="OVERHEIDop.aanhangselNummer" scheme="" content="1"/>
+      <meta name="OVERHEIDop.datumOntvangst" scheme="DCTERMS.W3CDTF" content="2025-09-19"/>
+   </metadata>
+   <kamervragen>
+      <kamervraagkop>
+         <tekstregel inhoud="vergaderjaar">Vergaderjaar 2025-2026</tekstregel>
+         <tekstregel inhoud="kameraanduiding">Eerste Kamer der Staten-Generaal</tekstregel>
+         <tekstregel inhoud="kamernummer">1</tekstregel>
+         <tekstregel inhoud="documenttype">
+								Aanhangsel van de Handelingen
+							</tekstregel>
+         <tekstregel inhoud="overig">
+										Vragen door de leden der Kamer gesteld overeenkomstig
+										artikel 105 van het Reglement van Orde, en de daarop door de
+										regering schriftelijk gegeven antwoorden
+									</tekstregel>
+      </kamervraagkop>
+      <kamervraagnummer>1</kamervraagnummer>
+      <kamervraagomschrijving type="vraag">Vragen van het lid <naam>
+            <achternaam>Dittrich</achternaam>
+         </naam> (D66) op <datum isodatum="2025-06-23">23 juni 2025</datum> medegedeeld aan de Minister van Justitie en Veiligheid over<kamervraagonderwerp> de hoogbejaarde Nederlander Jaitsen Singh (geboren in 1944) die ruim 41 jaar gedetineerd is in de Verenigde Staten</kamervraagonderwerp>.</kamervraagomschrijving>
+      <kamervraagomschrijving type="antwoord">Antwoorden van de Staatssecretaris van Justitie en Veiligheid ontvangen op <datum isodatum="2025-09-19">19 september 2025</datum>.</kamervraagomschrijving>
+      <vraag>
+         <nr status="officieel">Vraag 1</nr>
+         <al>Hoe staat de regering tegenover de zaak van de Nederlander Jaitsen Singh die 81 jaar is en meer dan de helft van zijn leven in een Amerikaanse gevangenis (in Californië) zit? Is de regering ermee bekend dat Singh zijn gezondheid ernstig te wensen over laat en dat hij het laatste deel van zijn leven bij zijn familie in Nederland wil doorbrengen?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 1</nr>
+         <al>De regering heeft de heer Singh door de jaren heen consulair bijgestaan. Ook hebben de voormalige Minister van Buitenlandse Zaken en de voormalige Minister voor Rechtsbescherming gratieverzoeken (verzoeken om «parole») van de heer Singh met meerdere brieven ondersteund, mits hij geen gevaar meer zou vormen voor de samenleving.</al>
+         <al>De heer Singh heeft daarnaast verzocht om strafoverdracht van de Verenigde Staten naar Nederland. Verzoeken tot strafoverdracht worden beoordeeld aan de hand van de criteria uit het beleidskader Wet overdracht tenuitvoerlegging strafvonnissen (Wots). De zaak van dhr. Singh voldoet niet aan alle criteria van het beleidskader. Er is namelijk onvoldoende sprake van binding met Nederland.<noot id="ID-1-d37e72" type="voet">
+               <noot.nr>1</noot.nr>
+               <noot.al>Kamerstuk <extref doc="kst-30010-49" soort="document" status="actief">30 010, nrs. 49</extref> en <extref doc="kst-30010-50" soort="document" status="actief">50</extref>.</noot.al>
+            </noot> Strafoverdracht op grond van Wots werd daarom niet de geëigende weg gevonden. De rechter heeft de beslissing van de Minister in deze zaak in een kort geding en in eerste aanleg in een bodemprocedure in stand gelaten, waarbij de conclusie is gevolgd dat er ook geen sprake was van bijzondere omstandigheden die noopten tot afwijking van het beleid.<noot id="ID-1-d37e81" type="voet">
+               <noot.nr>2</noot.nr>
+               <noot.al>Rb. ’s Gravenhage, 18 oktober 2023, C/09/615960/HA ZA 21–688; ECLI:NL:RBDHA:2021:4967; Kamerstukken, <extref doc="kst-30010-54" soort="document" status="actief">30 010, nr. 54</extref>
+               </noot.al>
+            </noot>
+         </al>
+         <al>Op 26 augustus 2025 heeft het Hof Den Haag in hoger beroep echter anders geoordeeld.<noot id="ID-1-d37e92" type="voet">
+               <noot.nr>3</noot.nr>
+               <noot.al>
+                  <extref doc="https://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:GHDHA:2025:1719"
+                          soort="URL"
+                          status="actief">ECLI:NL:GHDHA:2025:1719</extref>
+               </noot.al>
+            </noot> Het Hof volgt de Staat in de uitleg van het bindingsvereiste als onderdeel van het Wots-beleid en de toepassing daarvan in deze zaak. Er is dus eerder terecht geconcludeerd dat dhr. Singh onvoldoende binding heeft met Nederland. Het Hof komt echter tot het oordeel dat de Staat in deze zaak op grond van bijzondere omstandigheden een uitzondering moet maken op zijn beleid (art. 4:84 Algemene wet bestuursrecht) en binnen vier weken een verzoek tot strafoverdracht moet indienen bij de Amerikaanse autoriteiten. De Staat moet daarnaast «al datgene doen wat redelijkerwijs nodig is om de feitelijke strafoverdracht van Singh vanuit de Verenigde Staten naar Nederland te bewerkstelligen». Het Hof weegt daarbij voornamelijk de hoge leeftijd en broze gezondheid van dhr. Singh mee, alsmede het feit dat hij in de VS verstoken is van familiebezoek en dat er een gerede kans bestaat dat hij in de VS in gevangenschap zal overlijden.</al>
+         <al>De regering geeft opvolging aan het arrest en heeft binnen de door het Hof gestelde termijn een verzoek aan de Verenigde Staten gericht om mee te werken aan strafoverdracht van dhr. Singh. Daarnaast bestudeert de regering het arrest en overweegt zij in cassatie te gaan – niet om overdracht van dhr. Singh te voorkomen, maar wel vanwege zorgen over precedentwerking en de interpretatie door het Hof van bepaalde wetsartikelen.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 2</nr>
+         <al>Wat is de reactie van de regering op dat de procedures voor zowel parole als gratie in 2015, 2018, 2022 en 2023<noot id="ID-242507-d37e75" type="voet">
+               <noot.nr>4</noot.nr>
+               <noot.al>
+                  <extref doc="https://ciris.mt.cdcr.ca.gov/details?cdcrNumber=D37612" soort="URL"
+                          status="actief">California Incarcerated Records &amp; Information Search (CIRIS) - CDCR</extref>, geraadpleegd op 23 juni 2025.</noot.al>
+            </noot> geen resultaat hebben opgeleverd en dat er voor Singh geen andere juridische mogelijkheden meer zijn in de Verenigde Staten om vrij te komen?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 2</nr>
+         <al>Dhr. Singh is in de Verenigde Staten veroordeeld tot «56 years to life».<noot id="ID-1-d37e119" type="voet">
+               <noot.nr>5</noot.nr>
+               <noot.al>Dit betekent dat iemand vanaf 56 jaar gevangenisstraf in aanmerking kan komen voor parole (gratie), maar dat de straf dus ook levenslang kan zijn indien geen parole wordt verleend. Overigens kon dhr. Singh al vanaf 30 jaar gevangenisstraf een beroep doen op «elderly parole» vanwege zijn leeftijd.</noot.al>
+            </noot> In de VS kan na een deel van de straf «parole» worden aangevraagd. Nederland heeft hem daarbij ondersteund, mits geen sprake zou zijn van een gevaar voor de samenleving. In 2023 heeft de «Parole board» het laatste verzoek afgewezen. De argumentatie is dat dhr. Singh onvoldoende werk heeft gemaakt van zijn rehabilitatie, door middel van het volgen van toepasselijke cursussen. Het risico op recidive is nog steeds te groot om over te gaan tot voorwaardelijke invrijheidsstelling. Een nieuw verzoek kan worden ingediend na drie jaar, begin 2026.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 3</nr>
+         <al>Wat heeft de regering, zowel het huidige als vorige kabinetten, gedaan om uitvoering te geven aan de gewijzigde motie van het Tweede Kamerlid Ceder c.s.<noot id="ID-242507-d37e93" type="voet">
+               <noot.nr>6</noot.nr>
+               <noot.al>
+                  <nadruk type="cur">Kamerstukken II</nadruk> 2024–2025, <extref doc="kst-36600-VI-127" soort="document" status="actief">36 600 VI, nr. 127</extref>.</noot.al>
+            </noot>, waarin de regering wordt verzocht alles in het werk te stellen om de heer Singh naar Nederland te laten overkomen?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 3</nr>
+         <al>Conform het arrest van het Hof d.d. 26 augustus 2025 heeft de regering binnen de door het Hof gestelde termijn de VS verzocht mee te werken aan een procedure voor strafoverdracht van dhr. Singh. Of de VS deze medewerking inderdaad zal verlenen, is nu nog niet te zeggen.</al>
+         <al>Ook de afgelopen jaren heeft de regering veel acties ondernomen, gericht op het «parole» proces:</al>
+         <lijst type="expliciet" start="1" level="single" nr-sluiting=".">
+            <li>
+               <li.nr>–</li.nr>
+               <al>ondersteuning van verzoeken tot «parole» door verschillende van mijn voorgangers middels brieven op 15 april 2022, 9 augustus 2022 en 26 januari 2023;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>gesprekken met het juridische team van dhr. Singh;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>een gesprek tussen de voormalig Minister voor Rechtsbescherming en de Amerikaanse ambassadeur in Nederland;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>gesprekken met de legal office van de gouverneur die een belangrijke adviserende rol vervult ten aanzien van het parole proces;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>gesprekken tussen de Nederlandse ambassade en de District Attorney (DA) in San Bernardino;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>gesprekken tussen ambtenaren, de Nederlandse ambassade in Washington D.C. samen met de DA en de nabestaanden;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>een gesprek tussen de Nederlandse ambassadeur en het lid van de Dutch Caucus van het Amerikaanse Huis van Afgevaardigden;</al>
+            </li>
+            <li>
+               <li.nr>–</li.nr>
+               <al>een gesprek tussen de voormalig Minister voor Rechtsbescherming en de Gouverneur van Californië.</al>
+            </li>
+         </lijst>
+         <al>Het Ministerie van Buitenlandse Zaken verleent daarnaast onverkort consulaire bijstand.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 4</nr>
+         <al>Is het kabinetsbeleid dat een Nederlands burger die meer dan vijf jaar uit Nederland weg is geen aanspraak kan maken op de Wet Overdracht Tenuitvoerlegging Strafvonnissen (WOTS)? Zo ja, waar is deze termijn van vijf jaar precies op gebaseerd, wanneer heeft het Nederlandse parlement die termijn van vijf jaar goedgekeurd en waar staat deze termijn precies in de WOTS vermeld?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 4</nr>
+         <al>Het Wots-beleidskader<noot id="ID-1-d37e177" type="voet">
+               <noot.nr>7</noot.nr>
+               <noot.al>
+                  <nadruk type="cur">Kamerstuk II 2007–08,</nadruk> 
+                  <extref doc="kst-31200-VI-30" soort="document" status="actief">31 200 VI, nr. 30</extref>.</noot.al>
+            </noot>, dat in 2007 met de Tweede Kamer is gedeeld, geeft het volgende aan over binding. «Het Nederlanderschap alleen is niet voldoende; binding met Nederland is een harde voorwaarde voor overbrenging. Re-integratie in de Nederlandse samenleving is immers zinloos als er geen wezenlijke relatie is met Nederland. Als een veroordeelde de Nederlandse nationaliteit heeft of een vreemdeling (inclusief EU-burgers) is met een verblijfstitel, die hij niet verliest, en in Nederland woonachtig is, komt hij in beginsel voor overbrenging in aanmerking. Bij het bepalen of er sprake is van binding wordt onder meer gekeken naar waar betrokkene feitelijk woonachtig is (inschrijving in de gemeentelijke basisadministratie, GBA [tegenwoordig Basisregistratie Personen – BRP]) en hoe lang, waar hij werkt, waar het gezin verblijft dan wel de familie en zo meer. Een Nederlandse veroordeelde die niet in Nederland woont en van wie onvoldoende gebleken is dat Nederland het land is waar hij na afloop van zijn detentie weer de draad zal oppakken, komt niet in aanmerking voor overbrenging. Daarvan is sprake in het geval betrokkene zijn banden met Nederland heeft verbroken door zijn hoofdverblijf naar een land buiten Nederland te verplaatsen en geen sociale banden met Nederland meer heeft. In een dergelijk geval is het resocialisatiebelang immers niet met een overbrenging gediend.»</al>
+         <al>Het hoofddoel van strafoverdracht is het faciliteren van re-integratie en resocialisatie in het land waar iemand binding mee heeft. Iemand kan zo in het thuisland de resterende straf uitzitten en ondertussen werken aan de randvoorwaarden voor een veilige terugkeer in de samenleving. In de praktijk wordt binding veelal aangenomen bij Nederlanders die in de vijf jaar voorafgaand aan detentie tenminste enige tijd in Nederland ingeschreven hebben gestaan (feitelijk woonachtig zijn geweest) en bij vreemdelingen met een verblijfsvergunning (die niet wordt ingetrokken als gevolg van het delict waarvoor men is veroordeeld) indien zij tenminste vijf jaar onafgebroken in Nederland ingeschreven hebben gestaan. Hier is onder meer op ingegaan in de beantwoording van Tweede Kamervragen van de leden Van Nispen (SP) en Sneller (D66) in 2022.<noot id="ID-1-d37e190" type="voet">
+               <noot.nr>8</noot.nr>
+               <noot.al>Tweede Kamer, vergaderjaar 2022–2023, Aanhangsel, <extref doc="AH-TK-20222023-1181" soort="document" status="actief">1181</extref>
+               </noot.al>
+            </noot>
+         </al>
+         <al>Dhr. Singh verbleef reeds vele jaren in de VS, was niet werkzaam bij een Nederlandse organisatie en had zelfs een gezin in de VS. Daarom oordeelde de regering dat hij niet in aanmerking komt voor strafoverdracht. Volgens het Hof is de Staat in redelijkheid tot het standpunt gekomen dat hij onvoldoende binding met Nederland heeft, maar zijn er bij de zaak van dhr. Singh uitzonderlijke omstandigheden die toch de inzet van strafoverdracht rechtvaardigen (zie verder het antwoord op vraag 1).</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 5</nr>
+         <al>Op grond van welke regelingen kan de Nederlandse regering een verzoek bij Amerika indienen om uit humanitaire overwegingen over te gaan tot overbrenging van een Nederlandse veroordeelde? Waarom zijn niet alle mogelijkheden benut (denk aan het Verdrag Overbrenging Gevonniste Personen (VOGP) van de Raad van Europa)?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 5</nr>
+         <al>Humanitaire instrumenten zijn «parole», gratie en consulaire bijstand. Hier is al meermaals op ingezet (zoals beschreven bij vraag 1, 2 en 3), maar zonder resultaat, omdat de VS dhr. Singh nog als gevaarlijk voor de samenleving beschouwen.</al>
+         <al>Het Verdrag Overbrenging Gevonniste Personen (VOGP) is een internationaal verdrag dat strafoverdracht tussen landen mogelijk maakt. Zowel Nederland als de VS zijn hierbij aangesloten. De Wots is de Nederlandse wet op grond waarvan het VOGP in Nederland kan worden toegepast. Strafoverdracht is geen humanitair maar een penitentiair instrument gericht op het optimaliseren van de mogelijkheden van re-integratie en resocialisatie in het land waar iemand binding mee heeft.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 6</nr>
+         <al>Deelt de regering de opvatting dat het – gelet op het resocialisatiedoel van de WOTS – strijdig is om de strafoverdracht van een Nederlandse veroordeelde te weigeren wanneer vaststaat dat betrokkene na vrijlating zal worden uitgezet naar het land waarnaar hij nu reeds wenst te worden overgedragen? Zo nee, waarom niet?<noot id="ID-242507-d37e124" type="voet">
+               <noot.nr>9</noot.nr>
+               <noot.al>
+                  <nadruk type="cur">Kamerstukken II</nadruk> 2013–2024, <extref doc="kst-33742-5" soort="document" status="actief">33 742, nr. 5</extref>, p. 12.</noot.al>
+            </noot>
+         </al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 6</nr>
+         <al>Voor het beoordelen van een verzoek tot strafoverdracht gelden de criteria uit het beleidskader Wots. Of iemand met de Nederlandse nationaliteit na detentie naar Nederland wordt uitgezet, is daarbij geen factor die wordt meegewogen.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 7</nr>
+         <al>Is de regering bereid af te wijken van het geldende kabinetsbeleid indien sprake is van uitzonderlijke humanitaire omstandigheden, mede gelet op de hoge leeftijd, slechte gezondheid van de heer Singh en zijn uitzichtloze detentiesituatie?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 7</nr>
+         <al>De regering zal in dit specifieke geval, conform het arrest van het Hof, afwijken van het beleidskader en de Amerikaanse autoriteiten verzoeken mee te werken aan strafoverdracht van dhr. Singh. Humanitaire overwegingen zijn geen criterium binnen het Wots-beleidskader.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 8</nr>
+         <al>Hoe komt het dat het Ministerie van J&amp;V heeft aangegeven nooit een officieel overdrachtsverzoek vanuit de Verenigde Staten te hebben ontvangen<noot id="ID-242507-d37e146" type="voet">
+               <noot.nr>10</noot.nr>
+               <noot.al>
+                  <nadruk type="cur">Kamerstukken II</nadruk>2017–2018, <extref doc="AH-TK-202172018-449" soort="document" status="actief">449</extref>, p. 3.</noot.al>
+            </noot>? Waar berust deze mededeling op?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 8</nr>
+         <al>Een dergelijk verzoek hebben noch ik, noch mijn voorgangers ontvangen. De VS hebben in februari 2015 een zogenaamde voorvraag gesteld. Dit is geen officieel verzoek. Namens de toenmalige bewindspersoon zijn de VS in juli 2015 geïnformeerd dat de resocialisatie van dhr. Singh niet gediend zou zijn met overdracht naar Nederland vanwege gebrek aan binding. De VS heeft daarna nooit een officieel verzoek ingediend. Vanwege het arrest van het Hof heeft de Staat de VS nu verzocht aan strafoverdracht mee te werken.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 9</nr>
+         <al>Welke inspanningen heeft de regering tot op heden verricht om hierover navraag te doen bij de Amerikaanse autoriteiten en een WOTS-verzoek met betrekking tot de heer Singh in behandeling te nemen? Op welke wijze heeft Nederland aan de Verenigde Staten kenbaar gemaakt hoe zij de straf gaan tenuitvoerleggen?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 9</nr>
+         <al>Er was, tot de uitspraak van het Hof op 26 augustus jl., geen aanleiding om aan te sturen op een Wots-verzoek. De Staat oordeelt immers dat er onvoldoende sprake is van binding, wat ook in een kort geding en bodemprocedure stand hield bij de rechtbank.</al>
+         <al>Gegeven het arrest van het Hof heeft de een verzoek aan de Verenigde Staten gestuurd om mee te werken aan strafoverdracht van de heer Singh. In dit kader is nog niet kenbaar gemaakt hoe de straf tenuitvoergelegd gaat worden. Bij het volgen van de omzettingsprocedure, wat bij overdracht vanuit de VS gebruikelijk is vanwege het afwijkende strafklimaat, zal de Nederlandse rechter beslissen over de aard en lengte van de in Nederland uit te zitten straf.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 10</nr>
+         <al>Kan de regering voorbeelden geven van overgeplaatste gedetineerden bij wie de 5-jarenregel en overschrijding van de maximumstraf geen beletsel waren? Wat zijn de redenen geweest om in die zaak/zaken van de 5-jarenregel af te wijken?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 10</nr>
+         <al>Elke zaak en daarmee de beoordeling of een gedetineerde voldoet aan het beleidskader staat op zichzelf. Jaarlijks worden enkele honderden Wets- en Wots-verzoeken behandeld van Nederlanders die in het buitenland zijn gedetineerd. Daarvan worden er tientallen afgewezen vanwege het ontbreken van binding en nog eens enige tientallen vanwege het ontbreken van strafrestant. Bij binding worden verschillende factoren meegewogen, zoals beschreven in het beleidskader, die in hun gezamenlijkheid tot de conclusie leiden of er wel of geen binding is.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 11</nr>
+         <al>Wat zijn voor de regering de overwegingen geweest om in de zaak Singh niet af te wijken van de zogenoemde vijfjarenregel? Is bij deze beslissing rekening gehouden met het feit dat de heer Singh als gevolg hiervan vermoedelijk zal komen te overlijden in een Amerikaanse gevangenis? Zo ja, op welke wijze is met deze omstandigheid rekening gehouden? Zo nee, waarom niet?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 11</nr>
+         <al>De Staat is van mening dat dhr. Singh onvoldoende binding met Nederland heeft om voor strafoverdracht in aanmerking te komen. Binding wordt vastgesteld op basis van een combinatie van factoren. Dit gebrek aan binding is ook in het kort geding en de bodemprocedure bevestigd.<noot id="ID-1-d37e299" type="voet">
+               <noot.nr>11</noot.nr>
+               <noot.al>Kort geding: <extref doc="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2021:4967"
+                          soort="URL"
+                          status="actief">ECLI:NL:RBDHA:2021:4967, Rechtbank Den Haag, C/09/607352 KG ZA 21-142</extref>
+               </noot.al>
+               <noot.al>Bodemzaak: <extref doc="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2023:21483"
+                          soort="URL"
+                          status="actief">ECLI:NL:RBDHA:2023:21483, Rechtbank Den Haag, C-09-615960-HA ZA 21-688</extref>
+               </noot.al>
+            </noot> En ook het Hof oordeelde dat de Staat terecht geoordeeld heeft dat er geen sprake is van binding. Dat het Hof om specifieke, humanitaire redenen aanleiding ziet om in dit geval af te wijken van het beleidskader doet op zichzelf niet af aan het bindingscriterium.</al>
+      </antwoord>
+      <vraag>
+         <nr status="officieel">Vraag 12</nr>
+         <al>Is de regering bereid zich met spoed inzetten om een overdracht in het kader van de WOTS mogelijk te maken, zodat de heer Singh in Nederland bij zijn familie zijn laatste tijd op aarde kan doorbrengen? Zo nee, waarom niet?</al>
+      </vraag>
+      <antwoord>
+         <nr status="officieel">Antwoord 12</nr>
+         <al>Het arrest van het Hof is uitvoerbaar bij voorraad verklaard. Dat betekent dat binnen de termijn die hier door het Hof voor is gesteld, de VS is verzocht om mee te werken aan strafoverdracht van de heer Singh. Zoals het Hof ook bij het arrest heeft aangegeven, betekent een verzoek tot strafoverdracht aan de Amerikaanse autoriteiten niet dat dit per definitie zal leiden tot een succesvolle strafoverdracht. De VS kan het verzoek weigeren.</al>
+      </antwoord>
+   </kamervragen>
+</officiele-publicatie>

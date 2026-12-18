@@ -1,13 +1,14 @@
 # Officiële publicaties (KOOP)
 
 Kamerstukken, Kamervragen, Handelingen, Staatsblad en Staatscourant komen van KOOP: de tekst en de metadata van
-`zoek.officielebekendmakingen.nl`, de zoekdienst van `repository.overheid.nl/sru`. Vijf modules, elk met één taak:
+`zoek.officielebekendmakingen.nl`, de zoekdienst van `repository.overheid.nl/sru`. Zes modules, elk met één taak:
 
 | Module | Vraag |
 |---|---|
 | `mdconv/sources/op_herkenning.py` | welke publicatie bedoelt deze invoer? Vraagt niets op |
 | `mdconv/sources/officiele_bekendmakingen.py` | haal haar op en kies op de wortel; `slug()` zegt hoe ze in de kennisbank heet |
 | `mdconv/sources/op_kamerstuk.py` | wat staat er in dit ene `<kamerstuk>`? |
+| `mdconv/sources/op_kamervragen.py` | wat staat er in deze `<kamervragen>` (ah, kv; kb WP-153)? Kopregels, H1 uit nummer en omschrijving, `## Vraag n`/`## Antwoord n`, `antwoordstatus` |
 | `mdconv/sources/op_zoek.py` | welke publicaties horen bij dit dossier of stuk? |
 | `mdconv/op_voorstel.py` | maak daar een lijst van, ter goedkeuring |
 

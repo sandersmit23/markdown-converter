@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<officiele-publicatie xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://technische-documentatie.oep.overheid.nl/repository/schemas/op-consolidated/op-consolidated_2014-05-15/xsd/op-xsd-2014-05-15.xsd">
+  <metadata>
+    <meta name="OVERHEIDop.externMetadataRecord" scheme="" content="https://zoek.officielebekendmakingen.nl/kv-tk-2026Z17539/metadata.xml" />
+  </metadata>
+  <kamervragen>
+    <kamervraagkop>
+      <tekstregel inhoud="vergaderjaar">Vergaderjaar 2025-2026</tekstregel>
+      <tekstregel inhoud="kameraanduiding">Tweede Kamer der Staten-Generaal</tekstregel>
+      <tekstregel inhoud="kamernummer">2</tekstregel>
+      <tekstregel inhoud="documenttype">Kamervragen</tekstregel>
+      <tekstregel inhoud="overig">
+							Vragen gesteld door de leden der Kamer
+						</tekstregel>
+    </kamervraagkop>
+    <kamervraagnummer>2026Z17539</kamervraagnummer>
+    <kamervraagomschrijving type="vraag">Mondelinge vragen het lid <naam><achternaam>Heutink</achternaam></naam> (Groep Markuszower) aan de Minister van Klimaat en Groene Groei, over <kamervraagonderwerp>het bericht «Nederland haalt vuldoel gasvoorraad voor de winter niet» <extref doc="https://www.telegraaf.nl/binnenland/nederland-haalt-vuldoel-gasvoorraad-voor-de-winter-niet/160514077.html" soort="URL" status="actief">(Telegraaf.nl, 26 augustus 2026)</extref></kamervraagonderwerp> (ingezonden <datum isodatum="2026-09-01">1 september 2026</datum>).</kamervraagomschrijving>
+  </kamervragen>
+</officiele-publicatie>

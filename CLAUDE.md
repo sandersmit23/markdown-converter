@@ -65,6 +65,7 @@ mdconv/
     officiele_bekendmakingen.py  Kamerstuk (`kst-…`) → officiële XML van KOOP + `metadata.xml`; geen XML = weigeren, nooit terugval op de PDF; de identiteit van elke soort (`slug()`) komt uit de metadata
     op_kamerstuk.py        wat er in één `<kamerstuk>` staat → raw-Markdown, met de zelfcontrole; `officiele_bekendmakingen.py` haalt op en kiest op de wortel
     op_wettekst.py         amendement en voorstel van wet in een Kamerstuk (kb WP-152); tekst van het stuk zelf en geciteerde tekst in een `<wijziging>` elk met eigen functies, een citaat is altijd een alinea
+    op_kamervragen.py      een `<kamervragen>` (ah, kv; kb WP-153) → raw-vorm van besluit 9.19 met de lezer en de zelfcontrole van `op_kamerstuk`; telt `antwoordstatus`
     op_herkenning.py       elke invoervorm van een officiële publicatie (id, link, citaat) → één KOOP-id of de reden waarom niet; vraagt niets op
     op_zoek.py             de zoekdienst (SRU) van KOOP: dossier, behandeld, tweeling, bijlagen; een volledig antwoord of een weigering, nooit een document
     pasted_text.py         handmatig geplakte tekst (kaal of verrijkte HTML) → markdown
@@ -99,7 +100,7 @@ soort), zodat de route niets over engines of classificatie hoeft te weten.
 | CELEX (`32016R0679`), EUR-Lex link, **ELI-link** (`/eli/reg/2016/679/oj`), **`ECLI:EU:…`** | EUR-Lex |
 | **Geconsolideerde versie**: CELEX met datum (`02014R0910-20241018`) of gedateerde ELI (`/eli/reg/2014/910/2024-10-18`) | EUR-Lex (+ overwegingen uit de basishandeling) |
 | **`ECLI:NL:…`** of rechtspraak.nl-link | Rechtspraak.nl |
-| **Officiële publicatie**: id (`kst-34851-4`, `ah-tk-…`, `h-ek-…`, `stb-…`, `blg-…`), link naar officielebekendmakingen.nl of repository.overheid.nl, of citaat (`34 851, nr. 3`, `Stb. 2018, 144`) | Officiële Bekendmakingen (omgezet wordt alleen een Kamerstuk met XML; de rest is een weigering met de reden, ook een D-nummer of Woo-id, en nooit een vraag aan EUR-Lex) |
+| **Officiële publicatie**: id (`kst-34851-4`, `ah-tk-…`, `h-ek-…`, `stb-…`, `blg-…`), link naar officielebekendmakingen.nl of repository.overheid.nl, of citaat (`34 851, nr. 3`, `Stb. 2018, 144`) | Officiële Bekendmakingen (omgezet wordt een Kamerstuk of Kamervraag met XML; de rest is een weigering met de reden, ook een D-nummer of Woo-id, en nooit een vraag aan EUR-Lex) |
 | HUDOC-link, item-id (`001-…`), **`ECLI:CE:ECHR:…`** | HUDOC (EHRM) |
 | wetten.overheid.nl-link of **BWB-nummer** (`BWBR0040940`) | wetten.overheid.nl |
 | **`ECLI:DE:…`** (Duitse rechtspraak) | OpenLegalData (terugval: rechtsprechung-im-internet.de) |
